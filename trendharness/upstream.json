@@ -1,0 +1,9 @@
+{
+  "project": "TrendHarness",
+  "upstream": "https://github.com/deepseek-ai/deepseek-harness",
+  "localBaselineTag": "trendharness-base",
+  "version": "0.2.2-alpha.2",
+  "license": "MIT",
+  "checkedOutOn": "2026-10-30",
+  "checkout": "shallow-source-fork"
+}
