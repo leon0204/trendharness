@@ -1,0 +1,17 @@
+- id: llm-deepseek
+  disabled: true
+- id: agent-default-model
+  config:
+    provider: trend-agnes
+    model: agnes-2.5-flash
+- insert:
+    - id: llm-replay
+      name: '@deepseek-ai/dsh-llm-replay'
+      config:
+        providers:
+          - id: trend-agnes
+            name: Agnes Public API
+            models:
+              - id: agnes-2.5-flash
+                contextWindow: 32768
+                defaultMaxTokens: 4096

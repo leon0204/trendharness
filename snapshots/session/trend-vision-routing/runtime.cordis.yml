@@ -1,0 +1,12 @@
+- insert:
+    - id: llm-vision
+      name: '@deepseek-ai/dsh-llm-vision'
+      config:
+        routes:
+          - { name: Agnes, provider: trend-agnes, model: agnes-2.5-flash, enabled: true }
+          - { name: GLM, provider: trend-zhipu-vision, model: glm-4.6v, enabled: true }
+          - { name: DeepSeek, provider: deepseek-official, model: deepseek-flash, reasoningEffort: high, enabled: true }
+        fallback: true
+        timeoutMs: 120000
+        maxTokens: 4096
+        retryableCodes: [TIMEOUT, TRANSPORT, RATE_LIMIT, SERVER, EMPTY_RESPONSE, VISION_INCOMPLETE]

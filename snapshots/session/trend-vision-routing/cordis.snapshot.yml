@@ -1,0 +1,26 @@
+- id: llm-deepseek
+  disabled: true
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: deepseek-flash
+- insert:
+    - id: llm-replay
+      name: '@deepseek-ai/dsh-llm-replay'
+      config:
+        providers:
+          - id: deepseek-official
+            name: DeepSeek
+            models:
+              - id: deepseek-flash
+                inputModalities: [text, image]
+          - id: trend-agnes
+            name: Agnes
+            models:
+              - id: agnes-2.5-flash
+                inputModalities: [text, image]
+          - id: trend-zhipu-vision
+            name: GLM
+            models:
+              - id: glm-4.6v
+                inputModalities: [text, image]

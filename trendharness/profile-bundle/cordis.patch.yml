@@ -1,0 +1,62 @@
+# Defaults precede the local profile user settings, so the configuration page can save overrides.
+- insert:
+    - id: llm-vision
+      name: '@deepseek-ai/dsh-llm-vision'
+      config:
+        routes:
+          - { name: Agnes, provider: trend-agnes, model: agnes-2.5-flash, enabled: true }
+          - { name: GLM, provider: trend-zhipu-vision, model: glm-4.6v, enabled: true }
+          - { name: DeepSeek, provider: deepseek-official, model: deepseek-flash, reasoningEffort: high, enabled: false }
+        fallback: true
+        timeoutMs: 120000
+        maxTokens: 4096
+        retryableCodes: [TIMEOUT, TRANSPORT, RATE_LIMIT, SERVER, EMPTY_RESPONSE, VISION_INCOMPLETE]
+    - id: ui-settings-vision
+      name: '@deepseek-ai/dsh-client-ui-settings-vision'
+    - id: media-postprocess
+      name: '@deepseek-ai/dsh-media-postprocess'
+      config:
+        outputRoot: !!js process.cwd() + '/.local/media-output'
+        ffmpeg: ffmpeg
+        ffprobe: ffprobe
+        allowedDownloadHosts: [cos-aigc-default-test.aisi-cloud.com]
+        maxVideoBytes: 268435456
+        maxDurationSeconds: 600
+        timeoutMs: 180000
+        graceMs: 1000
+        maxOutputBytes: 1048576
+        fontName: PingFang SC
+        fontSizeRatio: 0.055
+        bottomMarginRatio: 0.16
+        maxCharsPerLine: 16
+        maxLines: 2
+        crf: 18
+        preset: medium
+    - id: marketing
+      name: '@deepseek-ai/dsh-marketing'
+      config:
+        requireConfirmation: true
+        quality:
+          videoModel: seedance-2-0
+          videoResolution: fhd
+          imageModel: nano2
+          imageResolution: hd
+          exportResolution: fhd
+        defaultDurationSeconds: 30
+        minShotSeconds: 2
+        maxShotSeconds: 8
+        maxSpeechCharsPerSecond: 5
+        maxReferenceBytes: 20971520
+        allowedTools: [analyze_image, marketing_catalog, marketing_templates, marketing_plan, marketing_media, video_subtitles, ask_user_question, present]
+        pavo:
+          executable: !!js process.cwd() + '/.local/bin/pavo'
+          cwd: !!js process.cwd()
+          home: !!js process.cwd() + '/.local/pavo-test-cn'
+          environment: testcn
+          apiUrl: https://api-pavo-test.pavo-ai.cn/api
+          webUrl: http://localhost:3002
+          projectWebUrl: https://app-test.pavo-ai.cn
+          waitSeconds: 20
+          timeoutMs: 30000
+          graceMs: 1000
+          maxOutputBytes: 16777216

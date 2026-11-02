@@ -1,0 +1,16 @@
+{
+  "scenario": "group_buy",
+  "materials": {
+    "images": [
+      {
+        "assetId": "uploaded-poster-id",
+        "role": "poster"
+      }
+    ]
+  },
+  "creative": {
+    "durationSeconds": 30,
+    "aspectRatio": "9:16",
+    "tone": "自然介绍"
+  }
+}

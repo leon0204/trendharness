@@ -1193,6 +1193,58 @@ Types: [FileAttachmentRef](attachment.zh.md) · [ImageAttachmentRef](attachment.
 
 Source: [`packages/llm/llm/src/index.ts`](../../packages/llm/llm/src/index.ts)
 
+<a id="ctxllmaliases--llmaliases"></a>
+
+### `ctx.llmAliases` — `LlmAliases`
+
+Named selections; adapter connections, credentials, and retries remain DSH-owned.
+
+```ts cordis-catalog
+/**
+ * Capture a detached selection. Unknown names fail without a fallback route.
+ * Existing Agents keep their recorded model until explicitly reselected.
+ * @param alias - exact configured business name.
+ * @returns immutable provider/model selection for a new call or Agent.
+ */
+resolve(alias: string): Readonly<LlmCallConfig>
+
+/**
+ * Prepare one call against a captured alias and adapter registration.
+ * Caller controls override alias reasoning; required modalities fail before dispatch.
+ * Cancellation and provider failures retain DSH's typed errors. No retries or fallback are added.
+ * @param alias - configured business name.
+ * @param controls - explicit call controls, without a provider/model override.
+ * @param signal - cancellation passed to adapter resolution.
+ * @param requiredInput - modalities the caller must deliver natively.
+ * @returns DSH's one-shot prepared call; the caller supplies its config when streaming.
+ */
+async prepare( alias: string, controls: LlmCallControls = {}, signal?: AbortSignal, requiredInput: readonly ModelModality[] = [], ): Promise<PreparedLlmCall>
+```
+
+Source: [`packages/llm/llm-alias/src/index.ts`](../../packages/llm/llm-alias/src/index.ts)
+
+<a id="ctxvisionreader--visionreader"></a>
+
+### `ctx.visionReader` — `VisionReader`
+
+Image reading owns fallback; the ordinary chat model and text aliases remain independent.
+
+```ts cordis-catalog
+/** Analyze one durable image, discarding failed partial responses before trying the next route.
+ * @param parent Calling agent, which owns all attempt sessions.
+ * @param image Validated image reference supplied by the caller.
+ * @param instruction User's image-analysis request.
+ * @param callId Tool call recorded as the source of the analysis request.
+ * @param signal Caller cancellation; cancellation never falls back.
+ * @returns Text and serving model, or a typed failure after the permitted attempts.
+ */
+async read( parent: Agent, image: ImageAttachmentRef, instruction: string, callId: ToolCallId, signal: AbortSignal, ): Promise<VisionResult>
+```
+
+Types: [Agent](core.zh.md) · [ImageAttachmentRef](attachment.zh.md) · [ToolCallId](core.zh.md)
+
+Source: [`packages/llm/llm-vision/src/index.ts`](../../packages/llm/llm-vision/src/index.ts)
+
 <a id="llm-events"></a>
 
 ### `llm/*` events

@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "title": "Estúdio de marketing",
+    "description": "Planeje cenas de marketing e retome tarefas de geração na tela."
+  },
+  "config": {
+    "requireConfirmation": {
+      "description": "Pré-visualizar e confirmar antes de gerar"
+    },
+    "quality": {
+      "description": "Generation quality",
+      "videoModel": {
+        "description": "Video model"
+      },
+      "videoResolution": {
+        "description": "Video resolution (hd = 720p, fhd = 1080p, uhd = 4K)"
+      },
+      "imageModel": {
+        "description": "Reference image model"
+      },
+      "imageResolution": {
+        "description": "Reference image resolution (hd = 2K, uhd = 4K)"
+      },
+      "exportResolution": {
+        "description": "Export resolution (hd = 720p, fhd = 1080p, uhd = 4K)"
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-vision/README.md
+/:
+  en: b5e6c60f3a17e2ec
+  zh: 434fe9a3a24362f4
+/deepseek-ai-dsh-llm-vision:
+  en: daf7117062eee902
+  zh: a4ada60b07a62f81
+/deepseek-ai-dsh-llm-vision/summary:
+  en: 1d7ea19dce443354
+  zh: cbf4a0206fc82c1d
+/deepseek-ai-dsh-llm-vision/table-of-contents:
+  en: 23386452a66b2fbd
+  zh: b8d879783e7edbe0
+/deepseek-ai-dsh-llm-vision/use-this-package:
+  en: 2dc3dce1c96d28fb
+  zh: 8eaccdfc6e339866
+/deepseek-ai-dsh-llm-vision/understand-the-implementation:
+  en: bcf73f6711a88009
+  zh: 2374a6d0fa9d7890
+/deepseek-ai-dsh-llm-vision/further-exploration:
+  en: 3bd0c5d98015e625
+  zh: 258326a4c328eb1e
+/deepseek-ai-dsh-llm-vision/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-llm-vision/model-experience/image-analysis:
+  en: cc5fe07d1001bffc
+  zh: 5497c6f8a7b111f2
+/deepseek-ai-dsh-llm-vision/model-experience/image-analysis/what-the-model-sees:
+  en: c0a477597243daee
+  zh: 9ea93707096078be
+/deepseek-ai-dsh-llm-vision/model-experience/image-analysis/token-effect:
+  en: 33ba875edfb92b84
+  zh: e6c2fdd4f0dcff96
+/deepseek-ai-dsh-llm-vision/model-experience/image-analysis/kv-cache-effect:
+  en: bcd045a5e0ad8444
+  zh: b6c25e38b85d124f
+/deepseek-ai-dsh-llm-vision/known-limitations-and-deferred-work:
+  en: 8cc8c05d17f9b2c1
+  zh: b835199ef0abcb31
+/deepseek-ai-dsh-llm-vision/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

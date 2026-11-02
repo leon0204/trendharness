@@ -2849,6 +2849,8 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
       'client-ui-settings-agent-loop AgentLoopCard id \'agent-loop\'',
       'client-ui-settings-shell ShellCard id \'shell\'',
       'client-ui-settings-subagent SubagentCard id \'subagent\'',
+      'client-ui-settings-vision VisionCard id \'vision-models\'',
+      'client-ui-settings-vision MarketingCard id \'marketing-generation\'',
       'client-ui-settings-web-search WebSearchCard id \'web-search\'',
     ],
     replaceRisk: 'none',

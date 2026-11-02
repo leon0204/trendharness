@@ -21,5 +21,8 @@ fi
 # The fork owns its local state; it never selects the personal ~/.dsh home.
 export DSH_HOME="${TRENDHARNESS_HOME:-$TREND_ROOT/.local/harness}"
 mkdir -p "$DSH_HOME"
+node "$TREND_ROOT/trendharness/prepare-profile.mjs"
 exec node --env-file-if-exists=.env.local --import tsx/esm apps/cli/src/bin.ts web \
-  --host 127.0.0.1 --port "${TRENDHARNESS_PORT:-3081}" --no-open "$@"
+  --patch "$TREND_ROOT/trendharness/providers.patch.yml" \
+  --patch "$TREND_ROOT/trendharness/cordis.patch.yml" \
+  "$@" --host 127.0.0.1 --port "${TRENDHARNESS_PORT:-3081}" --no-open

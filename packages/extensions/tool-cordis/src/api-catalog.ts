@@ -2053,6 +2053,25 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'llmAliases',
+    summary: 'Named selections; adapter connections, credentials, and retries remain DSH-owned.',
+    description: 'Named selections; adapter connections, credentials, and retries remain DSH-owned.',
+    methods: [
+      {
+        signature: 'resolve(alias: string): Readonly<LlmCallConfig>',
+        description: 'Capture a detached selection. Unknown names fail without a fallback route. Existing Agents keep their recorded model until explicitly reselected.',
+        parameters: [{ name: 'alias', description: 'exact configured business name.' }],
+        returns: 'immutable provider/model selection for a new call or Agent.',
+      },
+      {
+        signature: 'async prepare( alias: string, controls: LlmCallControls = {}, signal?: AbortSignal, requiredInput: readonly ModelModality[] = [], ): Promise<PreparedLlmCall>',
+        description: 'Prepare one call against a captured alias and adapter registration. Caller controls override alias reasoning; required modalities fail before dispatch. Cancellation and provider failures retain DSH\'s typed errors. No retries or fallback are added.',
+        parameters: [{ name: 'alias', description: 'configured business name.' }, { name: 'controls', description: 'explicit call controls, without a provider/model override.' }, { name: 'signal', description: 'cancellation passed to adapter resolution.' }, { name: 'requiredInput', description: 'modalities the caller must deliver natively.' }],
+        returns: 'DSH\'s one-shot prepared call; the caller supplies its config when streaming.',
+      },
+    ],
+  },
+  {
     key: 'lsp',
     summary: 'The LSP capability seam (`ctx.lsp`).',
     description: 'The LSP capability seam (`ctx.lsp`). Owns provider registration/selection and normalized query execution; exposes exactly the four operations and no protocol escape hatch.',
@@ -2081,6 +2100,25 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Register one server and expose resource tools while that scope has providers.',
         parameters: [{ name: 'server', description: 'configured server name, unique in this scope.' }, { name: 'provider', description: 'connection-owned resource operations.' }],
         returns: 'the effect disposer for this exact registration.',
+      },
+    ],
+  },
+  {
+    key: 'mediaPostprocess',
+    summary: 'Shared rendering runtime used by independent media tools and business plugins.',
+    description: 'Shared rendering runtime used by independent media tools and business plugins.',
+    methods: [
+      {
+        signature: 'render(owner: SessionId, cwd: string, request: SubtitleRequest, signal: AbortSignal): Promise<SubtitleResult>',
+        description: 'Burn supplied captions into a new file; cancellation removes unpublished output and never changes the source.',
+        parameters: [{ name: 'owner', description: 'Conversation owning the output directory.' }, { name: 'cwd', description: 'Authorized source-file working directory.' }, { name: 'request', description: 'Explicit video and planned caption timeline.' }, { name: 'signal', description: 'Cancellation of the entire local operation.' }],
+        returns: 'Probed MP4, editable SRT/ASS and an execution manifest. No audio-sync claim is made.',
+      },
+      {
+        signature: 'async dispose(): Promise<void>',
+        description: 'Abort and drain subprocesses before withdrawing the service.',
+        parameters: [],
+        returns: 'Resolution after every owned render has removed partial files.',
       },
     ],
   },
@@ -4279,6 +4317,19 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         parameters: [{ name: 'request', description: 'Questions, owner agent, and abort signal.' }],
         returns: 'The answer chosen or typed by the human.',
         throws: ['{UserQuestionError} code `ASK_ABORTED` when the supplied signal is already or becomes aborted, `CALLER_NOT_LIVE` when a supplied agent is not the registry\'s exact live instance, or `DELEGATED_CALLER` when that live agent is owned by another agent.'],
+      },
+    ],
+  },
+  {
+    key: 'visionReader',
+    summary: 'Image reading owns fallback; the ordinary chat model and text aliases remain independent.',
+    description: 'Image reading owns fallback; the ordinary chat model and text aliases remain independent.',
+    methods: [
+      {
+        signature: 'async read( parent: Agent, image: ImageAttachmentRef, instruction: string, callId: ToolCallId, signal: AbortSignal, ): Promise<VisionResult>',
+        description: 'Analyze one durable image, discarding failed partial responses before trying the next route.',
+        parameters: [{ name: 'parent', description: 'Calling agent, which owns all attempt sessions.' }, { name: 'image', description: 'Validated image reference supplied by the caller.' }, { name: 'instruction', description: 'User\'s image-analysis request.' }, { name: 'callId', description: 'Tool call recorded as the source of the analysis request.' }, { name: 'signal', description: 'Caller cancellation; cancellation never falls back.' }],
+        returns: 'Text and serving model, or a typed failure after the permitted attempts.',
       },
     ],
   },
@@ -9296,6 +9347,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface SubprocessTerminalSpawnSpec {\n    argv: readonly string[];\n    cwd: string;\n    env?: Record<string, string> | undefined;\n    rows: number;\n    cols: number;\n    terminalType: string;\n    shellActivity?: boolean | undefined;\n    graceMs: number;\n    signal?: AbortSignal | undefined;\n}',
   },
   {
+    name: 'SubtitleCue',
+    declaration: 'export type SubtitleCue = z.infer<typeof cueSchema>;',
+  },
+  {
+    name: 'SubtitleJobId',
+    declaration: 'export type SubtitleJobId = Branded<\'SubtitleJobId\'>;',
+  },
+  {
+    name: 'SubtitleRequest',
+    declaration: 'export interface SubtitleRequest {\n    source: {\n        kind: \'url\';\n        url: string;\n    } | {\n        kind: \'file\';\n        path: string;\n    };\n    cues: readonly SubtitleCue[];\n    offsetSeconds: number;\n    sourceReference: string;\n}',
+  },
+  {
+    name: 'SubtitleResult',
+    declaration: 'export interface SubtitleResult {\n    state: \'completed\';\n    jobId: SubtitleJobId;\n    videoFile: string;\n    subtitleFile: string;\n    assFile: string;\n    manifestFile: string;\n    width: number;\n    height: number;\n    durationSeconds: number;\n    hasAudio: boolean;\n    audioSyncVerified: false;\n    timing: \'provided-timeline\';\n}',
+  },
+  {
     name: 'SurfaceEvent',
     declaration: 'export type SurfaceEvent = SessionEvent<SurfaceEventType>;',
   },
@@ -9894,6 +9961,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'VerifiedWebhookDelivery',
     declaration: 'export interface VerifiedWebhookDelivery<K extends string = string> {\n    readonly kind: K;\n    readonly source: WebhookSourceId;\n    readonly deliveryId: WebhookDeliveryId;\n    readonly event: WebhookEventOf<K>;\n    readonly receivedAt: number;\n}',
+  },
+  {
+    name: 'VisionAttempt',
+    declaration: 'export interface VisionAttempt {\n    provider: string;\n    model: string;\n    sessionId?: SessionId;\n    status: \'succeeded\' | \'failed\';\n    code?: string;\n}',
+  },
+  {
+    name: 'VisionResult',
+    declaration: 'export interface VisionResult {\n    text: string;\n    provider: string;\n    model: string;\n    attempts: VisionAttempt[];\n}',
   },
   {
     name: 'WebBootBatch',

@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "title": "营销工作室",
+    "description": "选择营销场景、编排分镜并恢复画布生成任务。"
+  },
+  "config": {
+    "requireConfirmation": {
+      "description": "生成前预览并确认"
+    },
+    "quality": {
+      "description": "生成画质",
+      "videoModel": {
+        "description": "视频模型"
+      },
+      "videoResolution": {
+        "description": "视频清晰度（hd = 720p，fhd = 1080p，uhd = 4K）"
+      },
+      "imageModel": {
+        "description": "参考图模型"
+      },
+      "imageResolution": {
+        "description": "参考图清晰度（hd = 2K，uhd = 4K）"
+      },
+      "exportResolution": {
+        "description": "导出清晰度（hd = 720p，fhd = 1080p，uhd = 4K）"
+      }
+    }
+  }
+}

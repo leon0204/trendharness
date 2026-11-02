@@ -1917,6 +1917,34 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-jobs-local -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-alias -->
+<a id="deepseek-aidsh-llm-alias"></a>
+
+## `@deepseek-ai/dsh-llm-alias`
+
+- `inject`: `llm`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/llm/llm-alias/src/index.ts:18`](../packages/llm/llm-alias/src/index.ts)
+
+```ts config-catalog
+/** Alias configuration read at the beginning of each resolution. */
+export interface Config {
+  /** Business names mapped to concrete, credential-free model selections. */
+  aliases: Volatile<Record<string, AliasTarget>>
+}
+
+/** A credential-free provider/model selection. */
+export interface AliasTarget {
+  /** Registered DSH adapter route. */
+  provider: string
+  /** Exact model identifier exposed by that adapter. */
+  model: string
+  /** Optional reasoning level supported by the selected model. */
+  reasoningEffort?: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-alias -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-deepseek-account -->
 <a id="deepseek-aidsh-llm-deepseek-account"></a>
 
@@ -2234,7 +2262,7 @@ export type PiAiThinkingTokenBudgetField = NonNullable<OpenAICompletionsCompat['
 ## `@deepseek-ai/dsh-llm-replay`
 
 - `inject`: `llm`
-- `refs`: [`LlmModelBadge`](../packages/llm/llm/src/index.ts) · [`ModelModality`](../packages/llm/llm/src/index.ts) · [`RetryPolicyConfig`](../packages/llm/llm/src/index.ts) · [`SystemPromptUpdate`](../packages/llm/llm/src/index.ts) · [`ToolUpdate`](../packages/llm/llm/src/index.ts)
+- `refs`: [`LlmModelBadge`](../packages/llm/llm/src/index.ts) · [`ModelModality`](subsystems/llm-streaming.md) · [`RetryPolicyConfig`](../packages/llm/llm/src/index.ts) · [`SystemPromptUpdate`](../packages/llm/llm/src/index.ts) · [`ToolUpdate`](../packages/llm/llm/src/index.ts)
 - `source`: [`packages/test-support/llm-replay/src/index.ts:1135`](../packages/test-support/llm-replay/src/index.ts)
 
 ```ts config-catalog
@@ -2325,6 +2353,46 @@ export type Config = Readonly<Record<string, never>>
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-retry -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-vision -->
+<a id="deepseek-aidsh-llm-vision"></a>
+
+## `@deepseek-ai/dsh-llm-vision`
+
+- `inject`: `llm` · `agents` · `tools` · `systemPrompt`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/llm/llm-vision/src/index.ts:31`](../packages/llm/llm-vision/src/index.ts)
+
+```ts config-catalog
+/** Live settings captured once for each image-analysis operation. */
+export interface Config {
+  /** Ordered named image-model selections; disabled entries are skipped. */
+  routes: Volatile<VisionRoute[]>
+  /** Permit another configured route after a retryable failure. */
+  fallback: Volatile<boolean>
+  /** Deadline in milliseconds for each complete analysis attempt. */
+  timeoutMs: Volatile<number>
+  /** Maximum output-token budget for each analysis session. */
+  maxTokens: Volatile<number>
+  /** Provider error codes that permit the next route. */
+  retryableCodes: Volatile<string[]>
+}
+
+/** One position in the image-reading priority list; credentials stay with its adapter. */
+export interface VisionRoute {
+  /** Stable human-readable route name used by the configuration page. */
+  name: string
+  /** Registered adapter provider identifier. */
+  provider: string
+  /** Exact image-capable model identifier. */
+  model: string
+  /** Whether this route participates in new image operations. */
+  enabled: boolean
+  /** Optional supported reasoning level; omit for models without this setting. */
+  reasoningEffort?: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-vision -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-lsp-stdio -->
 <a id="deepseek-aidsh-lsp-stdio"></a>
 
@@ -2367,6 +2435,75 @@ export interface LspLocalServerConfig {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-lsp-stdio -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-marketing -->
+<a id="deepseek-aidsh-marketing"></a>
+
+## `@deepseek-ai/dsh-marketing`
+
+- `inject`: `tools` · `storageDomain` · `subprocess` · `fs` · `workingDirectory` · `attachments` · `agents` · `systemPrompt` · `userQuestions` · `sessionProjections`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`) · `z` (`zod`)
+- `source`: [`packages/workflow/marketing/src/index.ts:29`](../packages/workflow/marketing/src/index.ts)
+
+```ts config-catalog
+/** Deployment settings; provider authentication stays in Pavo CLI's credential store. */
+export interface Config extends Omit<PlanLimits, 'quality'> {
+  /** Live defaults captured by each newly saved plan. */
+  quality: Volatile<ExplicitQuality>
+  /** CLI executable, endpoint identity and bounded subprocess settings. */
+  pavo: PavoConfig
+  /** Require a native user review before any new external generation. */
+  requireConfirmation: Volatile<boolean>
+  /** Maximum bytes per product or character image accepted before upload. */
+  maxReferenceBytes: number
+  /** Global tools available to newly created top-level marketing Agents. */
+  allowedTools: string[]
+}
+
+/** Deployment-owned duration and spoken-copy limits. */
+export interface PlanLimits {
+  /** Default quality captured when a brief omits an explicit user override. */
+  quality: ExplicitQuality
+  /** Total plan duration when the brief omits it. */
+  defaultDurationSeconds: number
+  /** Minimum duration of an edited shot. */
+  minShotSeconds: number
+  /** Maximum duration of an edited shot; generation clips may contain several shots. */
+  maxShotSeconds: number
+  /** Maximum dialogue characters per second, including punctuation. */
+  maxSpeechCharsPerSecond: number
+}
+
+/** Deployment defaults retained for explicit generation modes. */
+export type ExplicitQuality = z.infer<typeof explicitQualitySchema>
+
+/** All deployment values needed to recover the same provider operation. */
+export interface PavoConfig {
+  /** Pavo executable name or absolute process-world path. */
+  executable: string
+  /** Absolute working directory in the subprocess execution world. */
+  cwd: string
+  /** Optional isolated CLI credential and operation store; omission uses the CLI default. */
+  home?: string
+  /** CLI credential environment, never switched automatically. */
+  environment: 'test' | 'testcn' | 'dev'
+  /** API base URL matching the CLI login. */
+  apiUrl: string
+  /** Web origin matching the CLI login. */
+  webUrl: string
+  /** Verified project-page origin; omitted preserves CLI links. Does not change authentication or recovery identity. */
+  projectWebUrl?: string
+  /** Maximum remote wait per submit or resume command. */
+  waitSeconds: number
+  /** Local process deadline, greater than the remote wait. */
+  timeoutMs: number
+  /** Grace period for local subprocess termination. */
+  graceMs: number
+  /** Maximum captured bytes for each CLI output stream. */
+  maxOutputBytes: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-marketing -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-mcp-client -->
 <a id="deepseek-aidsh-mcp-client"></a>
@@ -2445,6 +2582,57 @@ export interface ReconnectConfig {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-mcp-client -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-media-postprocess -->
+<a id="deepseek-aidsh-media-postprocess"></a>
+
+## `@deepseek-ai/dsh-media-postprocess`
+
+- `inject`: `tools` · `fs` · `subprocess` · `workingDirectory`
+- `source`: [`packages/workflow/media-postprocess/src/runtime.ts:15`](../packages/workflow/media-postprocess/src/runtime.ts)
+
+```ts config-catalog
+/** Deployment-owned limits and executable paths; no provider account is required. */
+export interface MediaPostprocessConfig extends SubtitleStyle {
+  /** Absolute host directory holding conversation-owned outputs. */
+  outputRoot: string
+  /** FFmpeg executable name or absolute path; requires libass and libx264. */
+  ffmpeg: string
+  /** ffprobe executable name or absolute path for media inspection. */
+  ffprobe: string
+  /** Exact HTTPS material hostnames accepted for downloads; redirects are rejected. */
+  allowedDownloadHosts: string[]
+  /** Maximum input size in bytes, applied to local files and streaming downloads. */
+  maxVideoBytes: number
+  /** Maximum source video duration in seconds. */
+  maxDurationSeconds: number
+  /** Total download and render deadline in milliseconds. */
+  timeoutMs: number
+  /** Subprocess termination grace period in milliseconds. */
+  graceMs: number
+  /** Retained stdout and stderr byte budget per subprocess stream. */
+  maxOutputBytes: number
+  /** H.264 constant rate factor; lower values retain more detail. */
+  crf: number
+  /** H.264 encoding speed preset. */
+  preset: 'ultrafast' | 'superfast' | 'veryfast' | 'faster' | 'fast' | 'medium' | 'slow' | 'slower' | 'veryslow'
+}
+
+/** Rendering choices resolved from deployment configuration. */
+export interface SubtitleStyle {
+  /** Installed font family covering the caption language. */
+  fontName: string
+  /** Font size as a fraction of the shorter video dimension. */
+  fontSizeRatio: number
+  /** Bottom caption margin as a fraction of displayed video height. */
+  bottomMarginRatio: number
+  /** Maximum Unicode code points per visual line. */
+  maxCharsPerLine: number
+  /** Maximum visual lines per caption page. */
+  maxLines: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-media-postprocess -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-message-feedback -->
 <a id="deepseek-aidsh-message-feedback"></a>
@@ -4873,6 +5061,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-settings-session-log` | — | [`packages/client/ui-settings-session-log/src/index.ts`](../packages/client/ui-settings-session-log/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-shell` | — | [`packages/client/ui-settings-shell/src/index.ts`](../packages/client/ui-settings-shell/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-subagent` | — | [`packages/client/ui-settings-subagent/src/index.ts`](../packages/client/ui-settings-subagent/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-settings-vision` | — | [`packages/client/ui-settings-vision/src/index.ts`](../packages/client/ui-settings-vision/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-web-search` | — | [`packages/client/ui-settings-web-search/src/index.ts`](../packages/client/ui-settings-web-search/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-shortcuts` | — | [`packages/client/ui-shortcuts/src/index.ts`](../packages/client/ui-shortcuts/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-sidebar` | — | [`packages/client/ui-sidebar/src/index.ts`](../packages/client/ui-sidebar/src/index.ts) |

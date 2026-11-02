@@ -15,6 +15,8 @@ This table connects model-visible tool names to the plugin package and service s
 
 | Tool package | Model-visible names | Requires | Writes / affects | Shipped aliases | Deployment note |
 | --- | --- | --- | --- | --- | --- |
+| `@deepseek-ai/dsh-media-postprocess` | `video_subtitles` | `ctx.tools`, `ctx.fs`, `ctx.subprocess`, `ctx.workingDirectory` | `tool/call`, `tool/result`, `local MP4, SRT, ASS and manifest files` | - | Requires local FFmpeg with libass and supplied caption timing. Does not generate video, transcribe speech or verify audio alignment. |
+| `@deepseek-ai/dsh-marketing` | `marketing_catalog`, `marketing_media`, `marketing_plan`, `marketing_templates` | `ctx.tools`, `ctx.agents`, `ctx.storageDomain`, `ctx.subprocess`, `ctx.attachments`, `ctx.fs`, `ctx.workingDirectory`, `ctx.systemPrompt`, `ctx.userQuestions`, `ctx.sessionProjections` | `tool/call`, `tool/result`, `marketing plans and generation receipts` | - | Generation requires a configured Pavo CLI account. Template selection and planning do not generate media; one saved plan owns one recoverable generation operation. |
 | `@deepseek-ai/dsh-plugin-manager` | `plugin_manager` | `ctx.tools`, `ctx.pluginManager`, `ctx.sandboxPolicy` | `tool/call`, `tool/result`, `user/message` | - | - |
 | `@deepseek-ai/dsh-plugin-market` | `plugin_market` | `ctx.tools`, `ctx.pluginMarket` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-mcp-resources` | `list_mcp_resource_templates`, `list_mcp_resources`, `read_mcp_resource` | `ctx.tools`, `ctx.mcpResources` | `tool/call`, `tool/result` | - | - |
@@ -50,6 +52,458 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`, `ctx.workflowEngine`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents the script children)` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`, `web_search` | `ctx.tools`, `ctx.web`, `ctx.systemPrompt` | `tool/call`, `tool/result` | - | web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps. |
+
+<a id="deepseek-aidsh-media-postprocess"></a>
+
+## `@deepseek-ai/dsh-media-postprocess`
+
+### `video_subtitles`
+
+Burn supplied timed captions into a new video using local FFmpeg, without generating video or modifying the original. Use when the user asks to add subtitles. Supply one authorized video_file or downloadable video_url, plus exact cues from an existing plan or the user. Do not invent timestamps or claim audio alignment was verified. For a saved marketing plan use marketing_media action=subtitles to retrieve its exact narration automatically. Positive offset_seconds delays all captions. Returns MP4, SRT, ASS and a manifest; use present to deliver the video and SRT. This tool does not perform speech recognition or improve source resolution.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "video_file": {
+      "type": "string",
+      "description": "Authorized local video path; relative to this conversation working directory."
+    },
+    "video_url": {
+      "type": "string",
+      "description": "Exact HTTPS video URL from a user or generation result. Must match a configured material host."
+    },
+    "cues": {
+      "type": "array",
+      "description": "Exact caption text and seconds on the finished timeline. Ordered, non-overlapping, within video duration.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "startSeconds": {
+            "type": "number"
+          },
+          "endSeconds": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "startSeconds",
+          "endSeconds",
+          "text"
+        ]
+      }
+    },
+    "offset_seconds": {
+      "type": "number",
+      "description": "Optional uniform time adjustment; default zero."
+    }
+  },
+  "required": [
+    "cues"
+  ]
+}
+```
+
+Source: [`packages/workflow/media-postprocess/src/index.ts`](../packages/workflow/media-postprocess/src/index.ts)
+
+Requires local FFmpeg with libass and supplied caption timing. Does not generate video, transcribe speech or verify audio alignment.
+
+<a id="deepseek-aidsh-marketing"></a>
+
+## `@deepseek-ai/dsh-marketing`
+
+### `marketing_catalog`
+
+Read opening techniques and content highlights before designing a marketing video. These entries are creative guidance, not verified product facts. Reuse explicit user preferences or a supplied reference direction; otherwise select a suitable opening and highlights automatically from the product. Missing creative preferences do not block planning. Offer a choice only when the user asks to choose or compare. Choosing a direction never authorizes external generation.
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+Source: [`packages/workflow/marketing/src/tools.ts`](../packages/workflow/marketing/src/tools.ts)
+
+### `marketing_media`
+
+Preview, generate, inspect or resume a saved marketing plan through Pavo canvas Agent. Both preview and generate require exactly one attachment_id or reference_file. preview performs no external calls and returns the exact production prompt, material bindings and endpoint. generate enforces the configured native user confirmation before uploads or project creation; the model cannot approve it. generate is paid: use when the user requested generation, with an attachment_id from this conversation or an authorized reference_file. The backend creates a project automatically; canvas_uuid is optional. Repeated generate returns its saved receipt, never retries. resume recovers the same operation. Show exact review questions for needs_input; this tool never approves them. generated means assets exist, not final editing or quality approval. Return the actual projectUrl and output video links to the user. In canvas Agent mode the saved quality describes resolution goals only; Pavo chooses generation models and their parameters. Do not ask users to choose replacement models. Verify actual output dimensions before claiming HD. When the user requests subtitles, use action=subtitles: it reads exact saved narration and times and calls the independent local media-postprocess plugin. No image attachment or new Pavo generation is needed. If several videos exist, pass the user-selected video_url or show the returned selection. Present the resulting videoFile and subtitleFile; do not claim audio alignment was verified.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "preview",
+        "generate",
+        "status",
+        "resume",
+        "subtitles"
+      ]
+    },
+    "plan_id": {
+      "type": "string",
+      "description": "Plan id returned by marketing_plan in this conversation."
+    },
+    "video_url": {
+      "type": "string",
+      "description": "For subtitles only: select one video URL from this plan output. Omit when there is only one video."
+    },
+    "offset_seconds": {
+      "type": "number",
+      "description": "For subtitles only: uniform caption time adjustment; positive delays captions, default zero."
+    },
+    "canvas_uuid": {
+      "type": "string",
+      "description": "Optional existing Pavo canvas UUID. Omit to create a dedicated project."
+    },
+    "attachment_id": {
+      "type": "string",
+      "description": "Id of an image already uploaded to this conversation, including sha256: or its displayed 64-character digest. It will be uploaded to Pavo; prefer this for web uploads."
+    },
+    "reference_file": {
+      "type": "string",
+      "description": "Authorized JPEG, PNG or WebP product image path. Supply this or attachment_id, not both."
+    }
+  },
+  "required": [
+    "action",
+    "plan_id"
+  ]
+}
+```
+
+Source: [`packages/workflow/marketing/src/tools.ts`](../packages/workflow/marketing/src/tools.ts)
+
+### `marketing_plan`
+
+Prepare and persist a marketing production plan without generating media. For new video requests supply creative (automatically selected catalog hook/highlights, concept, source clips, edit ranges, continuous narration and sound), and OMIT dialogue entirely. One product image is sufficient: infer creative choices and write all production parameters yourself; do not ask the user to fill them in. Without creative this uses the legacy six-shot recipe and optional six dialogue lines. Understand material with analyze_image; use marketing_catalog and existing user choices before planning. Present the saved plan exactly. Facts must be [{text,source,confirmed:false}]; screenshots do not verify offers. Preserve unknown conditions. Named actors require identityMode=reference with a photo attachment from this conversation, or fictional only if the user chose invented appearances. Do not use the product image as an actor photo. Ask for missing photos in a normal reply. Scene/cast choices and this saved plan do not approve media generation.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "template": {
+      "type": "string",
+      "enum": [
+        "food-duo-table",
+        "food-duo-home",
+        "product-showcase"
+      ]
+    },
+    "product": {
+      "type": "string"
+    },
+    "quality": {
+      "type": "object",
+      "description": "Optional explicit user quality override. Omit to capture configured defaults from marketing_catalog. In canvas Agent mode supply only quality targets; the external Agent chooses models.",
+      "additionalProperties": false,
+      "properties": {
+        "videoResolution": {
+          "type": "string",
+          "enum": [
+            "hd",
+            "fhd",
+            "uhd"
+          ]
+        },
+        "imageResolution": {
+          "type": "string",
+          "enum": [
+            "hd",
+            "uhd"
+          ]
+        },
+        "exportResolution": {
+          "type": "string",
+          "enum": [
+            "hd",
+            "fhd",
+            "uhd"
+          ]
+        }
+      },
+      "required": [
+        "videoResolution",
+        "imageResolution",
+        "exportResolution"
+      ]
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "Must be false. Reading a screenshot does not verify an offer.",
+            "const": false
+          }
+        },
+        "required": [
+          "text",
+          "source",
+          "confirmed"
+        ]
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scene": {
+      "type": "string"
+    },
+    "actors": {
+      "type": "array",
+      "description": "Optional; omit to use the template cast.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "appearance": {
+            "type": "string"
+          },
+          "wardrobe": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "User-provided character name; preserve it exactly."
+          },
+          "kind": {
+            "type": "string",
+            "description": "human for adult people; character for cartoon or mascot designs. Preserve uploaded character designs instead of turning them into people.",
+            "enum": [
+              "human",
+              "character"
+            ]
+          },
+          "identityMode": {
+            "type": "string",
+            "description": "Required for named characters. reference uses a supplied photo; fictional requires the user to choose an invented appearance.",
+            "enum": [
+              "fictional",
+              "reference"
+            ]
+          },
+          "referenceAttachmentId": {
+            "type": "string",
+            "description": "Required for reference mode. Exact sha256: attachment id of this character photo from the current conversation."
+          }
+        },
+        "required": [
+          "appearance",
+          "wardrobe"
+        ]
+      }
+    },
+    "durationSeconds": {
+      "type": "number",
+      "description": "Optional exact finished duration. For directed plans, omit unless an exact total was requested; the backend calculates it from creative.edits. Legacy plans use the deployment default."
+    },
+    "dialogue": {
+      "type": "array",
+      "description": "Optional six short lines, no speaker prefixes. At 30 seconds, at most 25 characters per line including punctuation. Omit to use the template dialogue. Do not add unsupported claims.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "creative": {
+      "type": "object",
+      "description": "Use for new videos, including image-only requests. Overrides the legacy six-shot structure. Keep scene/cast from the chosen template. Separate continuous narration from edited shots and source generation clips; do not also supply dialogue.",
+      "additionalProperties": false,
+      "properties": {
+        "hook": {
+          "type": "string",
+          "description": "Opening id from marketing_catalog."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "One to three highlight ids from marketing_catalog.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "concept": {
+          "type": "string",
+          "description": "Chosen video concept and viewing progression."
+        },
+        "referenceNotes": {
+          "type": "string",
+          "description": "Observed reference techniques and their source. If no reference video was analyzed, state that the concept comes from the product image and built-in catalog. Do not invent observations. Separate reference recipe/claims from product facts."
+        },
+        "narration": {
+          "type": "array",
+          "description": "Timed segments of one continuous narration; subtitle text matches. At most the configured characters/second (default 5), including punctuation.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "startSeconds": {
+                "type": "number"
+              },
+              "endSeconds": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "startSeconds",
+              "endSeconds",
+              "text"
+            ]
+          }
+        },
+        "clips": {
+          "type": "array",
+          "description": "Source generation clips; one clip can supply several edited shots. Check external duration capability before execution.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "durationSeconds": {
+                "type": "number"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "continuityIn": {
+                "type": "string",
+                "description": "Visual starting state: cup position, liquid level, hand and utensil. Not a timestamp."
+              },
+              "continuityOut": {
+                "type": "string",
+                "description": "Visual ending state that the next clip continues. Not a timestamp."
+              }
+            },
+            "required": [
+              "id",
+              "durationSeconds",
+              "prompt",
+              "continuityIn",
+              "continuityOut"
+            ]
+          }
+        },
+        "edits": {
+          "type": "array",
+          "description": "Ordered final shots. Durations sum to durationSeconds. Each source range must fit its clip; shots may cross narration segments.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "durationSeconds": {
+                "type": "number"
+              },
+              "action": {
+                "type": "string"
+              },
+              "clipId": {
+                "type": "string"
+              },
+              "sourceStartSeconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "title",
+              "durationSeconds",
+              "action",
+              "clipId",
+              "sourceStartSeconds"
+            ]
+          }
+        },
+        "continuity": {
+          "type": "array",
+          "description": "Product, ingredient state, cast, scene and action continuity requirements.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sound": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "voice": {
+              "type": "string"
+            },
+            "ambience": {
+              "type": "string"
+            },
+            "music": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "voice",
+            "ambience",
+            "music"
+          ]
+        }
+      },
+      "required": [
+        "hook",
+        "highlights",
+        "concept",
+        "referenceNotes",
+        "narration",
+        "clips",
+        "edits",
+        "continuity",
+        "sound"
+      ]
+    }
+  },
+  "required": [
+    "template",
+    "product",
+    "facts",
+    "unknowns"
+  ]
+}
+```
+
+Source: [`packages/workflow/marketing/src/tools.ts`](../packages/workflow/marketing/src/tools.ts)
+
+### `marketing_templates`
+
+List marketing video recipes before planning. Recipes specify cast and setting; their six beats apply only to legacy plans. Directed creative plans use their own edited timeline. Selecting a recipe does not generate or pay for media.
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+Source: [`packages/workflow/marketing/src/tools.ts`](../packages/workflow/marketing/src/tools.ts)
+
+Generation requires a configured Pavo CLI account. Template selection and planning do not generate media; one saved plan owns one recoverable generation operation.
 
 <a id="deepseek-aidsh-plugin-manager"></a>
 

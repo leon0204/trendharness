@@ -698,6 +698,20 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Reads the default ModelSelection from volatile Config and saves selections through the profile editor.',
   },
   {
+    key: 'visionReader',
+    pkg: 'llm-vision',
+    title: 'Ordered image analysis',
+    mode: 'core',
+    note: 'Runs tool-free image sessions with configured provider priority and bounded failure recovery.',
+  },
+  {
+    key: 'llmAliases',
+    pkg: 'llm-alias',
+    title: 'Business model aliases',
+    mode: 'core',
+    note: 'Resolves configured business names into captured provider/model selections; the TrendHarness profile supplies Agent defaults through this service.',
+  },
+  {
     key: 'agentLoop',
     pkg: 'agent-loop',
     title: 'Concrete loop driver',
@@ -933,6 +947,14 @@ const SERVICE_ROLES: ServiceRole[] = [
     implementations: ['workflow-ptc'],
     consumers: ['tool-workflow', 'tool-ralph'],
     note: 'One engine per context, as in bash, with no named-provider registry; the general workflow and fixed Ralph consumers start runs whose agent() calls fan out through ctx.subagents.',
+  },
+  {
+    key: 'mediaPostprocess',
+    pkg: 'media-postprocess',
+    title: 'Local media postprocessing',
+    mode: 'core',
+    consumers: ['marketing'],
+    note: 'Burns supplied caption timelines into new videos through local FFmpeg; business plugins reuse the service without submitting provider generation.',
   },
   {
     key: 'webhookRuntime',

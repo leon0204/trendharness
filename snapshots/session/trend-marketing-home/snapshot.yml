@@ -1,0 +1,7 @@
+version: 1
+scenario: trend-marketing-home
+profile: headless
+composition: trend-marketing
+recording: live
+header:
+  class: trend-marketing

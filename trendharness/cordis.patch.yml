@@ -1,0 +1,26 @@
+- insert:
+    - id: llm-alias
+      name: '@deepseek-ai/dsh-llm-alias'
+      config:
+        aliases:
+          agent:
+            provider: trend-agnes
+            model: agnes-2.5-flash
+          deal_script:
+            provider: trend-agnes
+            model: agnes-2.5-flash
+          news_summary:
+            provider: trend-agnes
+            model: agnes-2.5-flash
+          news_script:
+            provider: trend-zhipu
+            model: glm-5.3
+            reasoningEffort: low
+
+# Capture a concrete selection through the alias service when a new Agent starts.
+- id: agent-default-model
+  inject: [llmAliases]
+  config:
+    provider: !!js ctx.llmAliases.resolve('agent').provider
+    model: !!js ctx.llmAliases.resolve('agent').model
+    reasoningEffort: !!js ctx.llmAliases.resolve('agent').reasoningEffort

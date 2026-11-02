@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "title": "Marketingstudio",
+    "description": "Marketingszenen planen und Generierungsaufgaben der Arbeitsfläche fortsetzen."
+  },
+  "config": {
+    "requireConfirmation": {
+      "description": "Vor der Generierung eine Vorschau anzeigen und bestätigen"
+    },
+    "quality": {
+      "description": "Generation quality",
+      "videoModel": {
+        "description": "Video model"
+      },
+      "videoResolution": {
+        "description": "Video resolution (hd = 720p, fhd = 1080p, uhd = 4K)"
+      },
+      "imageModel": {
+        "description": "Reference image model"
+      },
+      "imageResolution": {
+        "description": "Reference image resolution (hd = 2K, uhd = 4K)"
+      },
+      "exportResolution": {
+        "description": "Export resolution (hd = 720p, fhd = 1080p, uhd = 4K)"
+      }
+    }
+  }
+}

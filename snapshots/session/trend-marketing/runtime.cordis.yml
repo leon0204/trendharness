@@ -1,0 +1,27 @@
+- insert:
+    - id: marketing
+      name: '@deepseek-ai/dsh-marketing'
+      config:
+        requireConfirmation: true
+        quality:
+          videoModel: seedance-2-0
+          videoResolution: fhd
+          imageModel: nano2
+          imageResolution: hd
+          exportResolution: fhd
+        defaultDurationSeconds: 30
+        minShotSeconds: 2
+        maxShotSeconds: 8
+        maxSpeechCharsPerSecond: 5
+        maxReferenceBytes: 1048576
+        allowedTools: [marketing_catalog, marketing_templates, marketing_plan, marketing_media]
+        pavo:
+          executable: pavo
+          cwd: !!js process.cwd()
+          environment: test
+          apiUrl: https://example.com/api
+          webUrl: https://example.com
+          waitSeconds: 1
+          timeoutMs: 2000
+          graceMs: 100
+          maxOutputBytes: 1048576

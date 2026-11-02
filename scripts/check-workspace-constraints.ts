@@ -458,6 +458,8 @@ export function checkExperimentalNameExceptions(manifests: readonly WorkspaceMan
 }
 
 function isReleaseMemberDirectory(dir: string): boolean {
+  // TrendHarness owns this local extension; it is not an upstream npm release.
+  if (['packages/llm/llm-alias', 'packages/llm/llm-vision', 'packages/client/ui-settings-vision', 'packages/workflow/marketing', 'packages/workflow/media-postprocess'].includes(dir)) return false
   // The SSH carrier is distributed as executable archives, never as an npm application.
   if (dir === 'packages/ssh/ssh-helper-runtime') return false
   return standardReleaseMemberDirectory.test(dir) || isPublicExperimentalPackageDirectory(dir)

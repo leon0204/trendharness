@@ -9,8 +9,29 @@
   en: 6cc2cd9ced70bb09
   zh: 1c0e6cb4ba2ed637
 /tool-schema-catalog/tool-package-map:
-  en: fd4d90071c13dcbd
-  zh: 87867027203f0354
+  en: 70852558a788aaff
+  zh: 0aecdb47f1f37a2e
+/tool-schema-catalog/deepseek-ai-dsh-media-postprocess:
+  en: 8558dfa738015b48
+  zh: 8558dfa738015b48
+/tool-schema-catalog/deepseek-ai-dsh-media-postprocess/video-subtitles:
+  en: 8d97453aaeccccb0
+  zh: 8144ade5fa037351
+/tool-schema-catalog/deepseek-ai-dsh-marketing:
+  en: dd74e3033f1901b8
+  zh: dd74e3033f1901b8
+/tool-schema-catalog/deepseek-ai-dsh-marketing/marketing-catalog:
+  en: a3a27d2b0ad43388
+  zh: 1a85e860430d2927
+/tool-schema-catalog/deepseek-ai-dsh-marketing/marketing-media:
+  en: 0cee198d90656dfc
+  zh: eb93f4a64324cc80
+/tool-schema-catalog/deepseek-ai-dsh-marketing/marketing-plan:
+  en: 599799b52710a970
+  zh: a3f14cb52a265cc9
+/tool-schema-catalog/deepseek-ai-dsh-marketing/marketing-templates:
+  en: 765aec88bd7ed71c
+  zh: 20d664b978358a88
 /tool-schema-catalog/deepseek-ai-dsh-plugin-manager:
   en: e0143916bb634762
   zh: e0143916bb634762

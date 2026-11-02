@@ -1,0 +1,16 @@
+{
+  "scenario": "news",
+  "materials": {
+    "copy": "将已核对的新闻正文放在这里。",
+    "links": [
+      {
+        "url": "https://example.com/news",
+        "role": "news"
+      }
+    ]
+  },
+  "creative": {
+    "durationSeconds": 45,
+    "aspectRatio": "9:16"
+  }
+}

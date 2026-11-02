@@ -1,0 +1,8 @@
+version: 1
+scenario: trend-marketing
+profile: headless
+composition: trend-marketing
+recording: live
+header:
+  class: trend-marketing
+  pin: true

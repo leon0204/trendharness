@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/workflow/marketing/README.md
+/:
+  en: 1dec24dc65a21572
+  zh: 8f7f39f0752ce9a8
+/deepseek-ai-dsh-marketing:
+  en: 7896849642041a48
+  zh: 1024d754cd790a79
+/deepseek-ai-dsh-marketing/summary:
+  en: d184a03a33acd4d4
+  zh: 5e9a240189385db8
+/deepseek-ai-dsh-marketing/table-of-contents:
+  en: 23386452a66b2fbd
+  zh: 0cb1db27d8b70757
+/deepseek-ai-dsh-marketing/use-this-package:
+  en: e3a40cb5dd8b4608
+  zh: be977100427c62bd
+/deepseek-ai-dsh-marketing/understand-the-implementation:
+  en: 05cce53aa94f9f6d
+  zh: 0f38f1ffb81628c6
+/deepseek-ai-dsh-marketing/further-exploration:
+  en: fa406c989cbbe136
+  zh: 4c217cfc60030a67
+/deepseek-ai-dsh-marketing/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-marketing/model-experience/marketing-tools-and-production-prompt:
+  en: c47743cbebf9273f
+  zh: 6729e58f05a63654
+/deepseek-ai-dsh-marketing/model-experience/marketing-tools-and-production-prompt/what-the-model-sees:
+  en: 90018c8ef02d2866
+  zh: de10fc7bb44453f2
+/deepseek-ai-dsh-marketing/model-experience/marketing-tools-and-production-prompt/token-effect:
+  en: a7462e624a1fd04d
+  zh: c4f44ae117573685
+/deepseek-ai-dsh-marketing/model-experience/marketing-tools-and-production-prompt/kv-cache-effect:
+  en: de3ac3f50ccc154e
+  zh: ebc7d469ae123a1a
+/deepseek-ai-dsh-marketing/known-limitations-and-deferred-work:
+  en: 4c1e1dd9f3ebb34a
+  zh: 796c4848ab35d5e0
+/deepseek-ai-dsh-marketing/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

@@ -109,7 +109,12 @@
     "@deepseek-ai/dsh-experimental-tool-worktree": "workspace:*",
     "@deepseek-ai/dsh-experimental-plugin-market-bundle": "workspace:*",
     "@deepseek-ai/dsh-personalized-recommendations": "workspace:*",
-    "@deepseek-ai/dsh-experimental-forge-bundle": "workspace:*"
+    "@deepseek-ai/dsh-experimental-forge-bundle": "workspace:*",
+    "@deepseek-ai/dsh-llm-alias": "workspace:*",
+    "@deepseek-ai/dsh-llm-vision": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-settings-vision": "workspace:*",
+    "@deepseek-ai/dsh-marketing": "workspace:*",
+    "@deepseek-ai/dsh-media-postprocess": "workspace:*"
   },
   "devDependencies": {
     "@deepseek-ai/dsh-skill-badge": "workspace:*",

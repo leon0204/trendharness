@@ -1,0 +1,10 @@
+version: 1
+scenario: trend-vision-routing
+profile: headless
+composition: trend-vision-routing
+recording: live
+header:
+  class: trend-vision-routing
+  pin: true
+  childSystemPrompts: [1]
+  childToolSchemas: [1]

@@ -323,7 +323,12 @@ async function writeHeaderSidecars(
   for (const index of scenario.manifest.header.childToolSchemas ?? []) {
     const child = actualLogs[index]
     if (child === undefined) throw new Error(`${scenario.name}: write-back has no child ${index} schemas`)
-    const schemas = normalizedToolSchemas(child.content, ctx)
+    const schemas = normalizedHeaders(child.content, ctx).map(header => {
+      const tools = (header as JsonObject).tools
+      if (tools === undefined) return []
+      if (!Array.isArray(tools)) throw new Error(`${scenario.name}: child tool schemas must be an array or absent`)
+      return tools
+    })
     await writeFile(
       join(scenario.dir, `tool-schemas.${index}.expected.json`),
       formatToolSchemasSnapshot(schemas[0] as unknown[], schemas.slice(1)),
@@ -954,12 +959,18 @@ async function verifyHeaders(scenario: HeadlessScenario, actualLogs: readonly Se
 
   const childPrompts = new Map<number, string>()
   const childSchemas = new Map<number, unknown[][]>()
+  const childHeaders = new Map<number, unknown[]>()
+  const roleFiles = sessionFixtureNames(await readdir(scenario.dir))
   for (const index of scenario.manifest.header.childSystemPrompts ?? []) {
     childPrompts.set(index, await readFile(join(scenario.dir, `system-prompt.${index}.expected.md`), 'utf8'))
   }
   for (const index of scenario.manifest.header.childToolSchemas ?? []) {
     const child = parseToolSchemasSnapshot(await readFile(join(scenario.dir, `tool-schemas.${index}.expected.json`), 'utf8'))
     childSchemas.set(index, [child.initial, ...child.changes])
+    const roleFile = roleFiles[index]
+    if (roleFile === undefined) throw new Error(`${scenario.name}: missing child ${index} session`)
+    const role = await readFile(join(scenario.dir, roleFile), 'utf8')
+    childHeaders.set(index, normalizedHeaders(role, fixtureContext(role)))
   }
 
   for (const [logIndex, log] of actualLogs.entries()) {
@@ -972,8 +983,10 @@ async function verifyHeaders(scenario: HeadlessScenario, actualLogs: readonly Se
     }
     for (const [index, header] of headers.entries()) {
       const selectedSchemas = childSchemas.get(logIndex)?.[index]
-      const base = reconstructed[index] ?? reconstructed[0]
-      const expected = selectedSchemas === undefined ? base : { ...base as JsonObject, tools: selectedSchemas }
+      const base = childHeaders.get(logIndex)?.[index] ?? reconstructed[index] ?? reconstructed[0]
+      const expected = selectedSchemas === undefined ? base
+        : selectedSchemas.length > 0 ? { ...base as JsonObject, tools: selectedSchemas }
+          : Object.fromEntries(Object.entries(base as JsonObject).filter(([key]) => key !== 'tools'))
       expect(header, `${scenario.name}: request header ${index + 1}`).toEqual(expected)
     }
     if (prompts.length > 0) {

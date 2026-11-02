@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/workflow/media-postprocess/README.md
+/:
+  en: 9a1d2e70098d057c
+  zh: 284e5ca8e9b30c26
+/deepseek-ai-dsh-media-postprocess:
+  en: 1e942c480d74d225
+  zh: 6c53b72d9257487a
+/deepseek-ai-dsh-media-postprocess/summary:
+  en: 2fd1d81cc11e8c3f
+  zh: 343e794270d8fddf
+/deepseek-ai-dsh-media-postprocess/table-of-contents:
+  en: cbfb676bb9a7a2de
+  zh: f366d2759fbb78b1
+/deepseek-ai-dsh-media-postprocess/use-this-package:
+  en: 3e4ce4647ca16926
+  zh: b851d21b2449884d
+/deepseek-ai-dsh-media-postprocess/understand-the-implementation:
+  en: 37d76178f03aa2b8
+  zh: c63deaf723da21ef
+/deepseek-ai-dsh-media-postprocess/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-media-postprocess/model-experience/subtitle-tool:
+  en: 3ceb88abdbf006d6
+  zh: 24d3f54387cda059
+/deepseek-ai-dsh-media-postprocess/model-experience/subtitle-tool/what-the-model-sees:
+  en: 73bd176262dcb00c
+  zh: 2f290d65c72b2860
+/deepseek-ai-dsh-media-postprocess/model-experience/subtitle-tool/token-effect:
+  en: 00ce3ccfd065b737
+  zh: a1c8efdaa412f94e
+/deepseek-ai-dsh-media-postprocess/model-experience/subtitle-tool/kv-cache-effect:
+  en: 2c098e238469b26f
+  zh: 8af236c92a257d6e
+/deepseek-ai-dsh-media-postprocess/known-limitations-and-deferred-work:
+  en: bf796dccd69ccf0e
+  zh: 810d444a7b13f731
+/deepseek-ai-dsh-media-postprocess/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

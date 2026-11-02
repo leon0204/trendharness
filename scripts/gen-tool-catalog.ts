@@ -7,6 +7,8 @@
  */
 
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { basename, dirname, resolve } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import LlmRuntime from '@deepseek-ai/dsh-llm'
@@ -86,6 +88,11 @@ import WorkflowEngine from '@deepseek-ai/dsh-workflow'
 import type { WorkflowRun, WorkflowStartRequest } from '@deepseek-ai/dsh-workflow'
 import * as ToolRalph from '@deepseek-ai/dsh-tool-ralph'
 import * as ToolWorkflow from '@deepseek-ai/dsh-tool-workflow'
+import * as Marketing from '@deepseek-ai/dsh-marketing'
+import * as MediaPostprocess from '@deepseek-ai/dsh-media-postprocess'
+import Storage from '@deepseek-ai/dsh-storage'
+import * as JsonStorage from '@deepseek-ai/dsh-storage-json'
+import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
 import * as ToolWorkspaceDependencies from '@deepseek-ai/dsh-tool-workspace-dependencies'
 import { githubSlug } from './verify-md-links.ts'
 
@@ -189,6 +196,55 @@ export interface ToolPackage {
  * guard proves it is exhaustive against the on-disk glob.
  */
 const TOOL_PACKAGES: ToolPackage[] = [
+  {
+    pkg: '@deepseek-ai/dsh-media-postprocess',
+    dir: 'media-postprocess',
+    source: 'packages/workflow/media-postprocess/src/index.ts',
+    requires: ['ctx.tools', 'ctx.fs', 'ctx.subprocess', 'ctx.workingDirectory'],
+    writes: ['tool/call', 'tool/result', 'local MP4, SRT, ASS and manifest files'],
+    async mount(ctx) {
+      const directory = await mkdtemp(resolve(tmpdir(), 'media-catalog-'))
+      ctx.effect(() => () => rm(directory, { recursive: true, force: true }))
+      await ctx.plugin(LocalSubprocessRuntime)
+      await ctx.plugin(MediaPostprocess, {
+        outputRoot: directory, ffmpeg: 'ffmpeg', ffprobe: 'ffprobe', allowedDownloadHosts: [],
+        maxVideoBytes: 268435456, maxDurationSeconds: 600, timeoutMs: 180000, graceMs: 1000, maxOutputBytes: 1048576,
+        fontName: 'Noto Sans CJK SC', fontSizeRatio: 0.055, bottomMarginRatio: 0.16,
+        maxCharsPerLine: 16, maxLines: 2, crf: 18, preset: 'medium',
+      })
+    },
+    note: 'Requires local FFmpeg with libass and supplied caption timing. Does not generate video, transcribe speech or verify audio alignment.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-marketing',
+    dir: 'marketing',
+    source: 'packages/workflow/marketing/src/tools.ts',
+    requires: ['ctx.tools', 'ctx.agents', 'ctx.storageDomain', 'ctx.subprocess', 'ctx.attachments', 'ctx.fs', 'ctx.workingDirectory', 'ctx.systemPrompt', 'ctx.userQuestions', 'ctx.sessionProjections'],
+    writes: ['tool/call', 'tool/result', 'marketing plans and generation receipts'],
+    async mount(ctx) {
+      const directory = await mkdtemp(resolve(tmpdir(), 'marketing-catalog-'))
+      ctx.effect(() => () => rm(directory, { recursive: true, force: true }))
+      await ctx.plugin(AgentRegistry)
+      await ctx.plugin(CatalogAttachmentStore)
+      await ctx.plugin(LocalSubprocessRuntime)
+      await ctx.plugin(Storage)
+      await ctx.plugin(JsonStorage, { root: directory })
+      await ctx.plugin(StorageDomain, { backend: 'json' })
+      await ctx.plugin(UserQuestionService)
+      await ctx.plugin(Marketing, {
+        requireConfirmation: true,
+        quality: { videoModel: 'seedance-2-0', videoResolution: 'fhd', imageModel: 'nano2', imageResolution: 'hd', exportResolution: 'fhd' },
+        defaultDurationSeconds: 30, minShotSeconds: 2, maxShotSeconds: 8, maxSpeechCharsPerSecond: 5,
+        maxReferenceBytes: 1048576, allowedTools: ['marketing_templates', 'marketing_plan', 'marketing_media'],
+        pavo: {
+          executable: 'pavo', cwd: directory, environment: 'test',
+          apiUrl: 'https://example.com/api', webUrl: 'https://example.com',
+          waitSeconds: 1, timeoutMs: 2000, graceMs: 100, maxOutputBytes: 1048576,
+        },
+      })
+    },
+    note: 'Generation requires a configured Pavo CLI account. Template selection and planning do not generate media; one saved plan owns one recoverable generation operation.',
+  },
   {
     pkg: '@deepseek-ai/dsh-plugin-manager',
     dir: 'plugin-manager',

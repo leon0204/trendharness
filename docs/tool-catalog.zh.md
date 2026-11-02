@@ -19,6 +19,8 @@
 
 | 工具包 | 模型可见名称 | 依赖 | 写入／影响 | 随产品发布的别名 | 部署说明 |
 | --- | --- | --- | --- | --- | --- |
+| `@deepseek-ai/dsh-media-postprocess` | `video_subtitles` | `ctx.tools`, `ctx.fs`, `ctx.subprocess`, `ctx.workingDirectory` | `tool/call`, `tool/result`, `本地 MP4、SRT、ASS 与处理记录` | - | 需要支持 libass 的本地 FFmpeg 和已有字幕时间轴，不生视频、不转录语音、不验证声音对齐。 |
+| `@deepseek-ai/dsh-marketing` | `marketing_catalog`, `marketing_media`, `marketing_plan`, `marketing_templates` | `ctx.tools`, `ctx.agents`, `ctx.storageDomain`, `ctx.subprocess`, `ctx.attachments`, `ctx.fs`, `ctx.workingDirectory`, `ctx.systemPrompt`, `ctx.userQuestions`, `ctx.sessionProjections` | `tool/call`, `tool/result`, `营销方案与生成记录` | - | 生成需要 Pavo CLI 账号；方案编制不生成媒体，每份方案对应一次可恢复的生成操作。 |
 | `@deepseek-ai/dsh-plugin-manager` | `plugin_manager` | `ctx.tools`, `ctx.pluginManager`, `ctx.sandboxPolicy` | `tool/call`, `tool/result`, `user/message` | - | - |
 | `@deepseek-ai/dsh-plugin-market` | `plugin_market` | `ctx.tools`, `ctx.pluginMarket` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-mcp-resources` | `list_mcp_resource_templates`, `list_mcp_resources`, `read_mcp_resource` | `ctx.tools`, `ctx.mcpResources` | `tool/call`, `tool/result` | - | - |
@@ -54,6 +56,458 @@
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`、`ctx.workflowEngine`、`ctx.systemPrompt`、`a calling Agent (exec.agent parents the script children)` | `tool/call`、`tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`、`web_search` | `ctx.tools`、`ctx.web`、`ctx.systemPrompt` | `tool/call`、`tool/result` | - | web_search 和 web_fetch 将提供方选择置于 ctx.web 之后，使模型可见 schema 在更换后端时保持稳定。 |
+
+<a id="deepseek-aidsh-media-postprocess"></a>
+
+## `@deepseek-ai/dsh-media-postprocess`
+
+### `video_subtitles`
+
+通过本地 FFmpeg 将已有字幕烧录到新视频，原文件保持不变。提供一个获准使用的视频文件或地址，以及已有计划或用户提供的准确字幕时间轴，不编造时间戳。营销计划使用 marketing_media 的 subtitles 操作自动读取旁白。offset_seconds 为正时整体延后。返回 MP4、SRT、ASS 和处理记录，通过 present 交付。此工具不进行语音转录、不提升源清晰度，也不声称验证了声音对齐。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "video_file": {
+      "type": "string",
+      "description": "Authorized local video path; relative to this conversation working directory."
+    },
+    "video_url": {
+      "type": "string",
+      "description": "Exact HTTPS video URL from a user or generation result. Must match a configured material host."
+    },
+    "cues": {
+      "type": "array",
+      "description": "Exact caption text and seconds on the finished timeline. Ordered, non-overlapping, within video duration.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "startSeconds": {
+            "type": "number"
+          },
+          "endSeconds": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "startSeconds",
+          "endSeconds",
+          "text"
+        ]
+      }
+    },
+    "offset_seconds": {
+      "type": "number",
+      "description": "Optional uniform time adjustment; default zero."
+    }
+  },
+  "required": [
+    "cues"
+  ]
+}
+```
+
+源码： [`packages/workflow/media-postprocess/src/index.ts`](../packages/workflow/media-postprocess/src/index.ts)
+
+需要支持 libass 的本地 FFmpeg 和已有字幕时间轴，不生视频、不转录语音、不验证声音对齐。
+
+<a id="deepseek-aidsh-marketing"></a>
+
+## `@deepseek-ai/dsh-marketing`
+
+### `marketing_catalog`
+
+设计营销视频前查询开头方式和内容亮点。这些是创作指导，不是已验证的商品事实。复用用户明确选择或指定参考方向；否则根据商品自动选择合适的开头和亮点，缺少创意偏好不阻碍编制计划。仅在用户要求自己选或比较方案时提供选项。选择方向不批准外部生成。
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+源码： [`packages/workflow/marketing/src/tools.ts`](../packages/workflow/marketing/src/tools.ts)
+
+### `marketing_media`
+
+通过 Pavo 画布 Agent 预览、生成、查询或恢复保存的营销方案。preview 和 generate 都需要商品附件或授权图片路径。preview 返回实际提示词、素材绑定和目标地址，不联系外部服务。generate 根据配置，在上传和创建项目前等待原生用户确认，模型不能代批。generate 会付费，仅在用户要求生成时使用，传入当前会话附件或授权图片路径。后端自动建项目；重复生成返回已有记录，resume 恢复同一操作。needs_input 时展示原始确认问题，不代批。generated 仅表示存在素材，不代表剪辑或质检完成。向用户展示真实项目和视频链接。画布 Agent 模式保存的画质参数仅表示清晰度目标，Pavo 自行选择生成模型及其参数，不要求用户选择替代模型；宣称高清前须核验实际成片尺寸。 请求烧字幕时使用 action=subtitles，自动读取已保存的旁白和时间轴，调用独立媒体后处理插件，不需要商品图片或新建 Pavo 任务。多个视频时展示选择，传入选定 video_url。通过 present 交付 videoFile 和 subtitleFile，不声称已验证声音对齐。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "preview",
+        "generate",
+        "status",
+        "resume",
+        "subtitles"
+      ]
+    },
+    "plan_id": {
+      "type": "string",
+      "description": "Plan id returned by marketing_plan in this conversation."
+    },
+    "video_url": {
+      "type": "string",
+      "description": "For subtitles only: select one video URL from this plan output. Omit when there is only one video."
+    },
+    "offset_seconds": {
+      "type": "number",
+      "description": "For subtitles only: uniform caption time adjustment; positive delays captions, default zero."
+    },
+    "canvas_uuid": {
+      "type": "string",
+      "description": "Optional existing Pavo canvas UUID. Omit to create a dedicated project."
+    },
+    "attachment_id": {
+      "type": "string",
+      "description": "Id of an image already uploaded to this conversation, including sha256: or its displayed 64-character digest. It will be uploaded to Pavo; prefer this for web uploads."
+    },
+    "reference_file": {
+      "type": "string",
+      "description": "Authorized JPEG, PNG or WebP product image path. Supply this or attachment_id, not both."
+    }
+  },
+  "required": [
+    "action",
+    "plan_id"
+  ]
+}
+```
+
+源码： [`packages/workflow/marketing/src/tools.ts`](../packages/workflow/marketing/src/tools.ts)
+
+### `marketing_plan`
+
+编制并保存营销方案，不生成媒体。新视频请求使用 creative，保存自动选定的目录条目、创意、生成片段、剪辑范围、连续旁白和声音要求，同时省略 dialogue。一张商品图片即可，助手自行选择创意并填写全部制作参数，不要求用户填写。没有 creative 时保留旧版六镜头方案及可选的六句对白。先读图、查询目录并复用已有选择，准确展示已保存计划。商品事实必须使用 confirmed=false；截图不核验活动，保留未知条件。具名角色使用当前会话的照片并绑定 reference 模式，或按用户明确选择使用 fictional 外貌。商品图不能当作角色照，缺照片时用普通回复请求上传。场景、角色选择和保存方案均不批准媒体生成。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "template": {
+      "type": "string",
+      "enum": [
+        "food-duo-table",
+        "food-duo-home",
+        "product-showcase"
+      ]
+    },
+    "product": {
+      "type": "string"
+    },
+    "quality": {
+      "type": "object",
+      "description": "Optional explicit user quality override. Omit to capture configured defaults from marketing_catalog. In canvas Agent mode supply only quality targets; the external Agent chooses models.",
+      "additionalProperties": false,
+      "properties": {
+        "videoResolution": {
+          "type": "string",
+          "enum": [
+            "hd",
+            "fhd",
+            "uhd"
+          ]
+        },
+        "imageResolution": {
+          "type": "string",
+          "enum": [
+            "hd",
+            "uhd"
+          ]
+        },
+        "exportResolution": {
+          "type": "string",
+          "enum": [
+            "hd",
+            "fhd",
+            "uhd"
+          ]
+        }
+      },
+      "required": [
+        "videoResolution",
+        "imageResolution",
+        "exportResolution"
+      ]
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "Must be false. Reading a screenshot does not verify an offer.",
+            "const": false
+          }
+        },
+        "required": [
+          "text",
+          "source",
+          "confirmed"
+        ]
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scene": {
+      "type": "string"
+    },
+    "actors": {
+      "type": "array",
+      "description": "Optional; omit to use the template cast.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "appearance": {
+            "type": "string"
+          },
+          "wardrobe": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "User-provided character name; preserve it exactly."
+          },
+          "kind": {
+            "type": "string",
+            "description": "human for adult people; character for cartoon or mascot designs. Preserve uploaded character designs instead of turning them into people.",
+            "enum": [
+              "human",
+              "character"
+            ]
+          },
+          "identityMode": {
+            "type": "string",
+            "description": "Required for named characters. reference uses a supplied photo; fictional requires the user to choose an invented appearance.",
+            "enum": [
+              "fictional",
+              "reference"
+            ]
+          },
+          "referenceAttachmentId": {
+            "type": "string",
+            "description": "Required for reference mode. Exact sha256: attachment id of this character photo from the current conversation."
+          }
+        },
+        "required": [
+          "appearance",
+          "wardrobe"
+        ]
+      }
+    },
+    "durationSeconds": {
+      "type": "number",
+      "description": "Optional exact finished duration. For directed plans, omit unless an exact total was requested; the backend calculates it from creative.edits. Legacy plans use the deployment default."
+    },
+    "dialogue": {
+      "type": "array",
+      "description": "Optional six short lines, no speaker prefixes. At 30 seconds, at most 25 characters per line including punctuation. Omit to use the template dialogue. Do not add unsupported claims.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "creative": {
+      "type": "object",
+      "description": "Use for new videos, including image-only requests. Overrides the legacy six-shot structure. Keep scene/cast from the chosen template. Separate continuous narration from edited shots and source generation clips; do not also supply dialogue.",
+      "additionalProperties": false,
+      "properties": {
+        "hook": {
+          "type": "string",
+          "description": "Opening id from marketing_catalog."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "One to three highlight ids from marketing_catalog.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "concept": {
+          "type": "string",
+          "description": "Chosen video concept and viewing progression."
+        },
+        "referenceNotes": {
+          "type": "string",
+          "description": "Observed reference techniques and their source. If no reference video was analyzed, state that the concept comes from the product image and built-in catalog. Do not invent observations. Separate reference recipe/claims from product facts."
+        },
+        "narration": {
+          "type": "array",
+          "description": "Timed segments of one continuous narration; subtitle text matches. At most the configured characters/second (default 5), including punctuation.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "startSeconds": {
+                "type": "number"
+              },
+              "endSeconds": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "startSeconds",
+              "endSeconds",
+              "text"
+            ]
+          }
+        },
+        "clips": {
+          "type": "array",
+          "description": "Source generation clips; one clip can supply several edited shots. Check external duration capability before execution.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "durationSeconds": {
+                "type": "number"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "continuityIn": {
+                "type": "string",
+                "description": "Visual starting state: cup position, liquid level, hand and utensil. Not a timestamp."
+              },
+              "continuityOut": {
+                "type": "string",
+                "description": "Visual ending state that the next clip continues. Not a timestamp."
+              }
+            },
+            "required": [
+              "id",
+              "durationSeconds",
+              "prompt",
+              "continuityIn",
+              "continuityOut"
+            ]
+          }
+        },
+        "edits": {
+          "type": "array",
+          "description": "Ordered final shots. Durations sum to durationSeconds. Each source range must fit its clip; shots may cross narration segments.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "durationSeconds": {
+                "type": "number"
+              },
+              "action": {
+                "type": "string"
+              },
+              "clipId": {
+                "type": "string"
+              },
+              "sourceStartSeconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "title",
+              "durationSeconds",
+              "action",
+              "clipId",
+              "sourceStartSeconds"
+            ]
+          }
+        },
+        "continuity": {
+          "type": "array",
+          "description": "Product, ingredient state, cast, scene and action continuity requirements.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sound": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "voice": {
+              "type": "string"
+            },
+            "ambience": {
+              "type": "string"
+            },
+            "music": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "voice",
+            "ambience",
+            "music"
+          ]
+        }
+      },
+      "required": [
+        "hook",
+        "highlights",
+        "concept",
+        "referenceNotes",
+        "narration",
+        "clips",
+        "edits",
+        "continuity",
+        "sound"
+      ]
+    }
+  },
+  "required": [
+    "template",
+    "product",
+    "facts",
+    "unknowns"
+  ]
+}
+```
+
+源码： [`packages/workflow/marketing/src/tools.ts`](../packages/workflow/marketing/src/tools.ts)
+
+### `marketing_templates`
+
+规划前列出营销视频模板。模板规定人物与场景；六个镜头节拍仅用于旧版计划，创作计划使用自己的剪辑时间轴。选择模板不生成媒体，也不付费。
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+源码： [`packages/workflow/marketing/src/tools.ts`](../packages/workflow/marketing/src/tools.ts)
+
+Generation requires a configured Pavo CLI account. Template selection and planning do not generate media; one saved plan owns one recoverable generation operation.
 
 <a id="deepseek-aidsh-plugin-manager"></a>
 

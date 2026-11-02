@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "title": "Studio marketing",
+    "description": "Planifiez des scènes marketing et reprenez les tâches de génération du canevas."
+  },
+  "config": {
+    "requireConfirmation": {
+      "description": "Prévisualiser et confirmer avant la génération"
+    },
+    "quality": {
+      "description": "Generation quality",
+      "videoModel": {
+        "description": "Video model"
+      },
+      "videoResolution": {
+        "description": "Video resolution (hd = 720p, fhd = 1080p, uhd = 4K)"
+      },
+      "imageModel": {
+        "description": "Reference image model"
+      },
+      "imageResolution": {
+        "description": "Reference image resolution (hd = 2K, uhd = 4K)"
+      },
+      "exportResolution": {
+        "description": "Export resolution (hd = 720p, fhd = 1080p, uhd = 4K)"
+      }
+    }
+  }
+}

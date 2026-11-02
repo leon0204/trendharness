@@ -135,6 +135,32 @@ interface WorkflowRun {
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.zh.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
+<a id="ctxmediapostprocess--mediapostprocessruntime"></a>
+
+### `ctx.mediaPostprocess` — `MediaPostprocessRuntime`
+
+Shared rendering runtime used by independent media tools and business plugins.
+
+```ts cordis-catalog
+/** Burn supplied captions into a new file; cancellation removes unpublished output and never changes the source.
+ * @param owner Conversation owning the output directory.
+ * @param cwd Authorized source-file working directory.
+ * @param request Explicit video and planned caption timeline.
+ * @param signal Cancellation of the entire local operation.
+ * @returns Probed MP4, editable SRT/ASS and an execution manifest. No audio-sync claim is made.
+ */
+render(owner: SessionId, cwd: string, request: SubtitleRequest, signal: AbortSignal): Promise<SubtitleResult>
+
+/** Abort and drain subprocesses before withdrawing the service.
+ * @returns Resolution after every owned render has removed partial files.
+ */
+async dispose(): Promise<void>
+```
+
+Types: [SessionId](core.zh.md)
+
+Source: [`packages/workflow/media-postprocess/src/runtime.ts`](../../packages/workflow/media-postprocess/src/runtime.ts)
+
 <a id="ctxworkflowengine--workflowengine-abstract-seam"></a>
 
 ### `ctx.workflowEngine` — `WorkflowEngine` (abstract seam)
