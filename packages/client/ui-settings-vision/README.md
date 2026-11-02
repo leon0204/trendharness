@@ -35,7 +35,7 @@ The image settings page registers while the Host serves `llm-vision`. The shared
 <a id="further-exploration"></a>
 ## Further Exploration
 
-- [TrendHarness](../../../TRENDHARNESS.md)
+- [TrendHarness](../../../trendharness/SETUP.md)
 - [LLM](../../llm/llm/README.md)
 
 <a id="model-experience"></a>

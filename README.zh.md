@@ -1,96 +1,68 @@
-# DeepSeek Harness
+# trendHarness
 
 [English](README.md) | 中文
 
-DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
+从一张商品图制作宣传视频：理解素材、生成剧本与分镜、预览确认，再调用外部生成平台出片。trendHarness 基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 和 Cordis 独立开发。
 
-它构建于**一切皆插件**的架构之上，由 [Cordis](https://github.com/cordiverse/cordis) 驱动，其设计参见论文 [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512)。
+## 当前能力
 
-文档：[https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+| 能力 | 当前实现 |
+| --- | --- |
+| 商品图片理解 | 支持 Agnes、GLM 等可配置视觉路由 |
+| 营销规划 | 开头方式、内容亮点、场景、旁白及剪辑时间轴 |
+| 外部视频生成 | 调用 Pavo CLI 画布 Agent，保存任务并支持恢复查询 |
+| 字幕后处理 | 本机 FFmpeg 按已保存的旁白时间轴添加字幕 |
+| 新闻视频 | 保留在产品范围中，新闻采集与出片流程尚未完成 |
 
-## 开发者预览
-
-DeepSeek Harness 处于 _开发者预览_ 阶段，正在快速迭代。**未来将出现破坏兼容性的变更。**
-
-运行本项目前，请阅读[安全说明](SAFETY.zh.md)。
+网页支持上传图片、规划、生成前确认及结果链接。生图和生视频由外部 Pavo 完成，画布尚未嵌入本项目。字幕使用规划时间轴，没有自动对齐实际语音。生成结果仍需人工查看。
 
 <a id="run"></a>
 
-## 运行
-
-### 通过 `npm` 运行
-
-安装 `Node.js`，然后运行：
-
-```sh
-npx @deepseek-ai/dsh web
-```
-
-该命令默认会在 `http://127.0.0.1:3080` 启动 Web UI，本机启动时还会用默认浏览器打开页面。通过 SSH 启动时只打印宿主机 URL，因为本地转发地址由 SSH 客户端或编辑器持有。传入 `--no-open` 可仅运行服务器而不打开浏览器。详见 [Web UI 指南](docs/user/guide/index.zh.md)。
-
 <a id="run-from-source"></a>
 
-### 从源码运行
+## 本地启动
 
-如需从仓库源码运行：
+使用 Node.js 24.9 或更高版本，以及 [package.json](package.json) 固定的 pnpm 版本。
 
 ```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
-pnpm install
+pnpm install --frozen-lockfile
 pnpm run build
-pnpm dsh web
 ```
 
-`pnpm run build` 会准备仓库产物。`pnpm dsh web` 会直接使用这些已构建产物，不会重新构建。
+参照 [.env.example](.env.example) 创建 `.env.local` 并配置模型密钥。Pavo CLI 登录、服务地址及本机程序路径需要单独配置，见[本地配置指南](trendharness/SETUP.md)。生成视频需要可用的 Pavo 账号；烧录字幕需要 FFmpeg 和中文字体。
 
-## 社区与支持
-
-- 通过 [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions) 提交反馈或 bug 报告。
-- 为你的插件仓库添加 [`dsh-plugin`](https://github.com/topics/dsh-plugin) 话题，便于被发现。
-- 欢迎加入 DeepSeek Harness 企微群！扫描下方二维码填写入群问卷，小助手会定期发送入群邀请。
-
-<table>
-  <thead>
-    <tr>
-      <th align="center">入群问卷</th>
-      <th align="center">微信公众号</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><a href="https://trtgsjkv6r.feishu.cn/share/base/form/shrcnIt5twSVdLGD52KJBckGCgg"><img src="https://cdn.deepseek.com/harness/readme/community-wecom-survey.png" alt="DeepSeek Harness 入群问卷二维码" width="180" height="180"></a></td>
-      <td align="center"><img src="https://cdn.deepseek.com/harness/readme/community-wechat-official-account.png" alt="DeepSeek Harness 团队微信公众号二维码" width="180" height="180"></td>
-    </tr>
-  </tbody>
-</table>
-
-## 参与贡献
-
-参见 [CONTRIBUTING.md](CONTRIBUTING.zh.md)。
-
-## 开发
-
-请先阅读[开发指南](docs/development.zh.md)与[架构文档](docs/architecture.zh.md)。
-
-`pnpm run dev:web` 会在一个终端里完成构建、启动，并在源码修改时重建 client bundle；`make help` 列出 Web 与 Desktop 对应的 Make target。完整表格见开发指南的「应用命令」一节。
-
-面向 agent：请遵循 [AGENTS.md](AGENTS.md)。
-
-## 引用
-
-```bibtex
-@misc{deepseek-harness2026,
-  title={DeepSeek Harness: Everything is a Plugin},
-  author={DeepSeek-AI},
-  year={2026},
-  publisher={GitHub},
-  howpublished={\url{https://github.com/deepseek-ai/deepseek-harness}},
-}
+```sh
+bash trendharness/start.sh
 ```
 
-## 许可证
+打开服务启动后打印的登录地址，本地网页端口为 **3081**。上传商品图，说：**“帮我做一个宣传视频，先给我看计划。”** 在“插件”页面设置读图路由和营销默认值。
 
-[MIT](LICENSE)
+## 开发从哪里看
 
-第三方依赖及其许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+| 要修改的功能 | 代码入口 |
+| --- | --- |
+| 营销计划与 Pavo 接入 | [packages/workflow/marketing](packages/workflow/marketing/README.zh.md) |
+| 字幕及视频后处理 | [packages/workflow/media-postprocess](packages/workflow/media-postprocess/README.zh.md) |
+| 读图路由与业务模型别名 | [llm-vision](packages/llm/llm-vision/README.zh.md)、[llm-alias](packages/llm/llm-alias/README.zh.md) |
+| 模型与营销设置页面 | [packages/client/ui-settings-vision](packages/client/ui-settings-vision/README.zh.md) |
+| 本地配置和产品范围 | [trendharness/](trendharness/SETUP.md)、[产品范围](trendharness/PRODUCT.md) |
+
+| 目录 | 用途 |
+| --- | --- |
+| `apps/` | Web、CLI 应用入口，以及上游桌面应用 |
+| `packages/` | Harness 基础设施、插件和界面组件 |
+| `trendharness/` | 产品配置、本地启动与业务设计 |
+| `config/vitest/` | API、浏览器、会话回放和性能测试配置 |
+| `docs/` | 架构、开发及项目说明文档 |
+
+仓库保留了 DSH 源码工作区，一个包是一个模块，不代表需要单独部署一个服务。日常开发先看上面的业务入口；底层框架见[架构文档](docs/architecture.zh.md)和[开发指南](docs/development.zh.md)。根目录 `vitest.config.ts` 保留为默认单元测试入口，专项测试配置集中在 `config/vitest/`，原有 pnpm 测试命令保持不变。
+
+## 配置与数据
+
+部署默认值位于 [trendharness/profile-bundle](trendharness/profile-bundle/cordis.patch.yml)。网页设置、会话和任务记录保存在 Git 忽略的 `.local/harness/` 下。`.env.local`、Pavo 凭据及生成素材属于本地数据，不随仓库分发。切换服务环境前请阅读[本地配置指南](trendharness/SETUP.md)。
+
+当前项目用于本地开发。运行前请阅读继承的[安全说明](docs/project/safety.zh.md)，了解访问本地文件和外部服务的影响。
+
+## 许可与上游
+
+保留原始 [MIT 许可证](LICENSE)及[第三方声明](THIRD_PARTY_NOTICES.md)。[上游基线](trendharness/upstream.json)记录本项目二开所用的 DSH 源码。上游[品牌规范](docs/project/brand-guidelines.zh.md)及[贡献指南](docs/project/contributing.zh.md)描述的是原项目，不代表对 trendHarness 的官方背书。

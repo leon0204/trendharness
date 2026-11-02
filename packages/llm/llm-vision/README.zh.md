@@ -33,7 +33,7 @@ kind: "package-reference"
 <a id="further-exploration"></a>
 ## 延伸阅读
 
-- [TrendHarness](../../../TRENDHARNESS.md)
+- [TrendHarness](../../../trendharness/SETUP.md)
 - [LLM](../../llm/llm/README.zh.md)
 
 <a id="model-experience"></a>

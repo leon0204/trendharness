@@ -1,77 +1,68 @@
-# DeepSeek Harness
+# trendHarness
 
 English | [中文](README.zh.md)
 
-DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
+Turn a product image into a promotional video: understand the material, write a script and shot plan, review the inputs, then ask an external generation provider to produce the video. trendHarness is an independent project built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) and Cordis.
 
-It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
+## What works
 
-Documentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+| Capability | Current implementation |
+| --- | --- |
+| Product image understanding | Configurable vision routes through Agnes and GLM |
+| Marketing planning | Openings, highlights, scenes, narration and edit timelines |
+| External video generation | Pavo CLI canvas Agent, with saved tasks and recovery |
+| Subtitles | Local FFmpeg processing using the saved narration timeline |
+| News videos | Planned; the news ingestion and production workflow is not complete |
 
-## Developer preview
+The browser supports image upload, planning, generation review and result links. Pavo handles image/video generation externally; its canvas is not embedded here. Subtitles use planned timings, not automatic speech alignment. Generated output still needs review.
 
-DeepSeek Harness is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+<a id="run"></a>
 
-Review the [safety notice](SAFETY.md) before running the project.
+<a id="run-from-source"></a>
 
-## Run
+## Start locally
 
-### Run from `npm`
-
-Install `Node.js`, then run:
-
-```sh
-npx @deepseek-ai/dsh web
-```
-
-The command starts the Web UI at `http://127.0.0.1:3080` by default and opens it in the default browser for a local launch. An SSH launch only prints the host URL because the SSH client or editor owns the local forwarded address. Pass `--no-open` to run the server without opening a browser. See [Web UI guide](docs/user/guide/index.md).
-
-### Run from source
-
-To run from a repository checkout:
+Use Node.js 24.9 or newer and the pnpm version pinned in [package.json](package.json).
 
 ```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
-pnpm install
+pnpm install --frozen-lockfile
 pnpm run build
-pnpm dsh web
 ```
 
-`pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
+Create `.env.local` using [.env.example](.env.example) and configure your model credentials. Pavo CLI login, endpoints and local executable paths are separate setup steps; follow the [local setup guide (Chinese)](trendharness/SETUP.md). Video generation requires an available Pavo account; subtitle rendering requires FFmpeg and a Chinese font.
 
-## Community and support
-
-- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
-- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
-- Join <a href="https://discord.gg/4MrtZUhpxg">DeepSeek Harness Discord community</a>.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Development
-
-Start with the [development guide](docs/development.md) and [architecture documentation](docs/architecture.md).
-
-`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets for Web and Desktop; the guide's application commands section owns the full table.
-
-For agents, follow [AGENTS.md](AGENTS.md).
-
-## Citation
-
-```bibtex
-@misc{deepseek-harness2026,
-  title={DeepSeek Harness: Everything is a Plugin},
-  author={DeepSeek-AI},
-  year={2026},
-  publisher={GitHub},
-  howpublished={\url{https://github.com/deepseek-ai/deepseek-harness}},
-}
+```sh
+bash trendharness/start.sh
 ```
 
-## License
+Open the login URL printed by the server. The local Web service uses port **3081**. Upload a product image and ask: **“Make a promotional video; show the plan first.”** Configure vision routes and marketing defaults on the Plugins page.
 
-[MIT](LICENSE)
+## Where to work
 
-Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+| Task | Entry point |
+| --- | --- |
+| Marketing plans and Pavo integration | [packages/workflow/marketing](packages/workflow/marketing/README.md) |
+| Video subtitles and postprocessing | [packages/workflow/media-postprocess](packages/workflow/media-postprocess/README.md) |
+| Vision routing and business model aliases | [llm-vision](packages/llm/llm-vision/README.md), [llm-alias](packages/llm/llm-alias/README.md) |
+| Model and marketing settings UI | [packages/client/ui-settings-vision](packages/client/ui-settings-vision/README.md) |
+| Local profiles and product scope | [trendharness/](trendharness/SETUP.md), [product scope (Chinese)](trendharness/PRODUCT.md) |
+
+| Directory | Purpose |
+| --- | --- |
+| `apps/` | Web and CLI entry points; upstream Desktop apps |
+| `packages/` | Harness infrastructure, plugins and UI components |
+| `trendharness/` | Product profiles, local startup and business design |
+| `config/vitest/` | API, browser, snapshot and performance test configurations |
+| `docs/` | Architecture, development and project documentation |
+
+The repository retains the DSH source workspace. A package is a module, not a separately deployed server. Start from the business entries above; [architecture](docs/architecture.md) and [development](docs/development.md) explain the underlying framework. The root `vitest.config.ts` remains the default unit-test entry; specialized suites live in `config/vitest/` and keep their existing pnpm commands.
+
+## Configuration and data
+
+Deployment defaults live in [trendharness/profile-bundle](trendharness/profile-bundle/cordis.patch.yml). Browser settings, sessions and task records live under the ignored `.local/harness/` directory. `.env.local`, Pavo credentials and generated media are local data, not repository content. See the [setup guide (Chinese)](trendharness/SETUP.md) before changing provider environments.
+
+The product is in local development. Review the inherited [safety guidance](docs/project/safety.md) before running it with access to files or external services.
+
+## License and upstream
+
+The original [MIT license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) are retained. [Upstream baseline](trendharness/upstream.json) records the DSH source used for this independent derivative. Upstream [brand guidelines](docs/project/brand-guidelines.md) and [contribution guidance](docs/project/contributing.md) describe the original project, not an endorsement of trendHarness.

@@ -2,33 +2,21 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
-/deepseek-harness:
-  en: f68c4f080ce55ff2
-  zh: 88a76d7f7f0b260e
-/deepseek-harness/developer-preview:
-  en: 4ef4d8a71ac143f0
-  zh: 1bfc3149ba8e5543
-/deepseek-harness/run:
-  en: 4e0248e4c6474fc6
-  zh: eb2fb8d78c7d6bc0
-/deepseek-harness/run/run-from-npm:
-  en: e22005cd42e6cbad
-  zh: 0f536f4208df1d60
-/deepseek-harness/run/run-from-source:
-  en: 819e3f7c144d0d64
-  zh: de815f040975dba7
-/deepseek-harness/community-and-support:
-  en: 20acf6451fdc869b
-  zh: d06246dd019ecef7
-/deepseek-harness/contributing:
-  en: cabc2d3e9f8898bd
-  zh: 83b6d238bae29ce3
-/deepseek-harness/development:
-  en: 803ca2b11b497bed
-  zh: 8b4071eb0e7783ef
-/deepseek-harness/citation:
-  en: 6704e9e5a8d49a91
-  zh: 85c9cdd8d56f8e9d
-/deepseek-harness/license:
-  en: 926995344fc1c72b
-  zh: c92fab5abf85932f
+/trendharness:
+  en: 6cbae4db0a6b2f88
+  zh: 7150e1083678ccfa
+/trendharness/what-works:
+  en: b89f36aeefb64e37
+  zh: ec432b4c74c449b0
+/trendharness/start-locally:
+  en: b4976dfe27614576
+  zh: befa3a1815f85679
+/trendharness/where-to-work:
+  en: a5b5fd3255e66800
+  zh: 7f7f01d2c1f28c5c
+/trendharness/configuration-and-data:
+  en: aad2143480a9c9f3
+  zh: cdfb5c4fecf3c617
+/trendharness/license-and-upstream:
+  en: 58e1a5488bdf4948
+  zh: beabee36515d6e17

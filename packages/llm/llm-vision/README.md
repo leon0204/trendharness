@@ -33,7 +33,7 @@ Each operation captures its settings once. Enabled routes run sequentially in is
 <a id="further-exploration"></a>
 ## Further Exploration
 
-- [TrendHarness](../../../TRENDHARNESS.md)
+- [TrendHarness](../../../trendharness/SETUP.md)
 - [LLM](../../llm/llm/README.md)
 
 <a id="model-experience"></a>

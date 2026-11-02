@@ -35,7 +35,7 @@ TrendHarness 的读图模型优先级、营销生成画质与确认设置页。
 <a id="further-exploration"></a>
 ## 延伸阅读
 
-- [TrendHarness](../../../TRENDHARNESS.md)
+- [TrendHarness](../../../trendharness/SETUP.md)
 - [LLM](../../llm/llm/README.zh.md)
 
 <a id="model-experience"></a>
