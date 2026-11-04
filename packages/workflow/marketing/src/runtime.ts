@@ -1,4 +1,5 @@
 /** Per-conversation plans and single-dispatch media operations, with drain-before-storage-close teardown. */
+import { PavoMediaError } from '@deepseek-ai/dsh-media-pavo'
 import { randomUUID } from 'node:crypto'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { Domain } from '@deepseek-ai/dsh-storage-domain'
@@ -80,6 +81,13 @@ export class MarketingRuntime {
       }
       requireCurrent()
       if (!plan.quality) throw new MarketingError('PLAN_QUALITY_MISSING', '此旧计划未指定画质，请重新保存计划后生成；已有任务仍可恢复。')
+      if (this.limits.maxDurationSeconds !== undefined && plan.durationSeconds > this.limits.maxDurationSeconds) throw new MarketingError('PLAN_LIMIT_CHANGED', '此旧计划超过当前时长上限，请重新保存计划；已有任务仍可恢复。')
+      const ceiling = this.limits.resolutionCeiling
+      const ranks = { hd: 0, fhd: 1, uhd: 2 }
+      if (ceiling && [plan.quality.videoResolution, plan.quality.imageResolution, plan.quality.exportResolution]
+        .some(value => ranks[value] > ranks[ceiling])) {
+        throw new MarketingError('PLAN_LIMIT_CHANGED', '此旧计划超过当前清晰度上限，请重新保存计划；已有任务仍可恢复。')
+      }
       const quality = qualityForExecution(plan.quality, this.modelSelection)
       const expected = plan.actors.filter(actor => actor.identityMode === 'reference')
       if (references.actors.length !== expected.length || expected.some(actor =>
@@ -162,7 +170,7 @@ export class MarketingRuntime {
   private async capture(key: MarketingRecordKey, job: MarketingJob, run: () => Promise<MediaReceipt>): Promise<MarketingJob> {
     let receipt: MediaReceipt
     try { receipt = await run() } catch (error) {
-      receipt = { ...job.receipt, state: 'unknown', code: error instanceof MarketingError ? error.code : 'PROVIDER_OUTCOME_UNKNOWN' }
+      receipt = { ...job.receipt, state: 'unknown', code: error instanceof MarketingError || error instanceof PavoMediaError ? error.code : 'PROVIDER_OUTCOME_UNKNOWN' }
     }
     const outputs = [...job.receipt.outputs]
     for (const output of receipt.outputs) if (!outputs.some(item => item.url === output.url)) outputs.push(output)

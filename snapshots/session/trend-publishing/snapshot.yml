@@ -1,0 +1,10 @@
+version: 1
+scenario: trend-publishing
+profile: headless
+composition: trend-publishing
+recording: authored
+workspace:
+  final: true
+header:
+  class: trend-publishing
+  pin: true

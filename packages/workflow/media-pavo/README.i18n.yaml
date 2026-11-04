@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/workflow/media-pavo/README.md
+/:
+  en: 1add90aba98398ac
+  zh: 307453601dc387e6
+/deepseek-ai-dsh-media-pavo:
+  en: 876b3a177e0c7e0c
+  zh: 0cb5d6972adfdfc7
+/deepseek-ai-dsh-media-pavo/summary:
+  en: e788fc4e400dc7b6
+  zh: 67b193d56e484bc9
+/deepseek-ai-dsh-media-pavo/table-of-contents:
+  en: 3460b3e585e0c020
+  zh: 7f26badc8c290813
+/deepseek-ai-dsh-media-pavo/use-this-package:
+  en: 4af581234945d1bf
+  zh: 879cadf1c28adc79
+/deepseek-ai-dsh-media-pavo/understand-the-implementation:
+  en: d0c4ee3d3baa3658
+  zh: 3b566aad19d2159e
+/deepseek-ai-dsh-media-pavo/model-experience:
+  en: 215e7ba838619b7b
+  zh: 215e7ba838619b7b
+/deepseek-ai-dsh-media-pavo/model-experience/workflow-owned-requests:
+  en: 548a2089d3688ef3
+  zh: e1ad1eb9d1671dd0
+/deepseek-ai-dsh-media-pavo/model-experience/workflow-owned-requests/what-the-model-sees:
+  en: 3fd85588e463d762
+  zh: f99ca8624b7ee03c
+/deepseek-ai-dsh-media-pavo/model-experience/workflow-owned-requests/token-effect:
+  en: dbc7e733bd6508dd
+  zh: 10ba54416db63aaf
+/deepseek-ai-dsh-media-pavo/model-experience/workflow-owned-requests/kv-cache-effect:
+  en: 776fcf9278f9d060
+  zh: 3b4068f49c0a783d
+/deepseek-ai-dsh-media-pavo/known-limitations-and-deferred-work:
+  en: 2374a1dc1a47b18c
+  zh: 7d75e925996f3796
+/deepseek-ai-dsh-media-pavo/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

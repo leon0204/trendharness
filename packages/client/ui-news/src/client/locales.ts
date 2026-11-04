@@ -1,0 +1,46 @@
+/** Locale-owned news page and source-editor copy. */
+export const zh = {
+  musicLevel: '{gain} dB', musicTitle: 'BGM 曲库', musicHint: '保存多首常用配乐，支持批量添加、搜索和试听。选一首作为新闻默认 BGM，新计划自动沿用；已保存的计划不变，可在对话中单条换曲或关闭',
+  musicUpload: '添加音乐（可多选）', musicLimit: '支持 MP3、WAV、M4A 等音频，每首最多 {mb} MB；内容完全相同的文件只保留一首', musicSelected: '默认配乐：{name}',
+  musicOff: '不加背景音乐', musicVolume: '配乐音量', musicEmpty: '曲库还是空的，可一次添加多首常用 BGM', musicSeconds: '{seconds} 秒',
+  musicCount: '曲库共 {count} 首', musicSearch: '搜索曲名', musicNoMatches: '没有匹配的曲目', musicProgress: '已处理 {done} / {total} 个文件，失败项见下方',
+  musicPreview: '试听', musicUse: '设为默认', musicUsing: '正在使用', musicError: '音乐操作未完成，请刷新后重试或换一个音频文件', musicSize: '文件为空或超过上传大小限制',
+  title: '今日新闻', subtitle: '采集真实来源，挑选值得创作的话题', refresh: '立即采集', collecting: '正在采集', settings: '来源设置',
+  publishedToday: '今天发布', collectedToday: '今天采集', allDates: '全部日期', allSources: '全部来源', allCategories: '全部分类', search: '搜索标题或摘要',
+  total: '已保存 {count} 条', matches: '找到 {count} 条', lastAttempt: '最近采集', never: '尚未采集', unknownDate: '发布时间未知', published: '发布时间', collected: '首次采集', checked: '最近发现',
+  openOriginal: '打开原文', details: '查看详情', create: '用这条创作', close: '关闭', retry: '重试', empty: '暂无符合条件的新闻', emptyHint: '点击“立即采集”，或切换日期、来源与分类',
+  listError: '新闻列表暂时无法加载，请重试', operationError: '操作未完成，请重试', saveError: '设置未保存，请检查字段并重试', changedError: '设置已被更新，请关闭后重新打开再编辑', busyError: '正在采集，请完成后再保存设置',
+  feedText: '订阅源内容', excerptHint: '内容来自来源提供的帖子或摘要；完整内容以原文为准', truncated: '内容较长，已按保存上限截取', noContent: '来源未提供正文，请打开原文阅读',
+  sourceHealth: '采集状态', sourceOk: '新增 {added} 条 · 读取 {seen} 条', sourceFailed: '采集失败', lastSuccess: '最近成功', sourceUnused: '尚未采集', sourceDisabled: '已停用', skipped: '跳过 {count} 条转帖或无效条目',
+  FETCH_FAILED: '连接失败或超时，下次采集会重试', INVALID_FEED: '该地址没有返回有效的 RSS / Atom', INVALID_ITEMS: '订阅源内没有可用的文章链接', INVALID_RESPONSE: '来源返回的数据无法识别，接口可能已变更', AUTHOR_CHECK_FAILED: '暂时无法核对帖子作者，未核对的帖子不会入库', HTTP_ERROR: '来源服务器拒绝了请求', FEED_TOO_LARGE: '内容超过采集上限，请调整来源或部署限制', STORAGE_FAILED: '新闻保存失败，请检查本地存储后重试',
+  sourceName: '来源名称', sourceUrl: '来源地址', sourceKind: '来源类型', kind_feed: 'RSS / Atom', kind_factbase: 'Factba.se 帖子接口', kind_xtracker: 'XTracker 帖子接口', kind_wallstreetcn: '华尔街见闻搜索接口', speaker: '发言人', speakerHint: '仅本人帖子来源填写', speakerPost: '{speaker}原帖', category: '分类', enabled: '启用', addSource: '添加来源', removeSource: '移除来源', sourceLimit: '最多 20 个来源，名称、分类和 HTTPS 地址必填；地址不能重复',
+  automatic: '定时采集', interval: '间隔（分钟）', automaticHint: '本地服务运行时生效；关闭服务期间不会采集', save: '保存设置', saving: '正在保存', cancel: '取消', saved: '来源设置已保存', collectedDone: '采集结束，结果见来源状态',
+  prev: '上一页', next: '下一页', page: '第 {page} 页', timezone: '日期按 {zone} 计算', dateHint: '“今天发布”按原文时间筛选；“今天采集”也可能包含旧报道',
+  sourceEmpty: '尚未配置新闻来源', creating: '正在准备', createError: '未能打开创作草稿，请先选择工作区后重试',
+  imageError: '这张图片暂时无法保存', openImage: '打开原图', imagesTruncated: '配图较多，只保存了前 {count} 张', detailError: '原文暂时无法读取，下面是采集时保存的内容', preparing: '正在准备正文和配图…', prepareError: '原文素材准备失败，尚未创建会话。请打开原文检查是否可访问，再点击“用这条创作”重试。',
+  draft: '请根据这条新闻制作新闻资讯视频。保存方案后继续生成，是否先确认计划按插件设置执行。使用配置的默认时长且最长30秒，按新闻插件配置的导演模板制作：完整口语叙事、承接与点评，人物和声音有自然反应；新闻封面与原文相关图片通过卡片飞入、重点强调和转场穿插在口播中。先读取 news_video_catalog，使用已配置的人物参考图；逐一编排原文中所有相关配图，不要只挑两张，保留自然收尾。沿用已选的默认BGM。先用 news_read 读取已保存的新闻，再用 news_video_images 提取原文配图；不要用 web_fetch 打开图片地址。生成后等待工具自动检查成片，最后给出项目和视频链接及检查结论。保留来源和实际发布日期，不把采集时间当作事件时间。\n新闻编号：{id}\n标题：{title}\n原文：{url}',
+} as const
+/** Dictionary keys used by the news page. */
+export type NewsLocaleKey = keyof typeof zh
+/** English news-page strings. */
+export const en: Record<NewsLocaleKey, string> = {
+  musicLevel: '{gain} dB', musicTitle: 'BGM library', musicHint: 'Keep multiple tracks, add them in batches, search and preview. Choose one default for future news plans. Saved plans keep their choice; change or disable music for one plan in chat.',
+  musicUpload: 'Add tracks (multiple allowed)', musicLimit: 'MP3, WAV, M4A and other audio formats, up to {mb} MB per track; identical files are kept once', musicSelected: 'Default music: {name}',
+  musicOff: 'No background music', musicVolume: 'Music level', musicEmpty: 'The library is empty. Add your usual BGM tracks together.', musicSeconds: '{seconds} seconds',
+  musicCount: '{count} tracks in library', musicSearch: 'Search track names', musicNoMatches: 'No matching tracks', musicProgress: '{done} / {total} files processed; failures appear below',
+  musicPreview: 'Preview', musicUse: 'Use by default', musicUsing: 'Selected', musicError: 'Music operation failed. Refresh and retry, or choose another audio file.', musicSize: 'The file is empty or exceeds the upload limit.',
+  title: 'Today’s news', subtitle: 'Collect sources and choose a story to create', refresh: 'Collect now', collecting: 'Collecting', settings: 'Sources',
+  publishedToday: 'Published today', collectedToday: 'Collected today', allDates: 'All dates', allSources: 'All sources', allCategories: 'All categories', search: 'Search titles or excerpts',
+  total: '{count} saved', matches: '{count} results', lastAttempt: 'Last collection', never: 'Not collected yet', unknownDate: 'Publication time unknown', published: 'Published', collected: 'First collected', checked: 'Last seen',
+  openOriginal: 'Open original', details: 'Read details', create: 'Create from this', close: 'Close', retry: 'Retry', empty: 'No matching articles', emptyHint: 'Collect sources or change the filters',
+  listError: 'Could not load news. Please retry.', operationError: 'The operation did not finish. Please retry.', saveError: 'Settings were not saved. Check the fields and retry.', changedError: 'Settings changed. Close and reopen this editor.', busyError: 'Wait for collection to finish before saving.',
+  feedText: 'Feed content', excerptHint: 'Content is a post or excerpt from the source. Read the original for the complete text.', truncated: 'Content was shortened to the configured storage limit.', noContent: 'This source provides no article text. Open the original.',
+  sourceHealth: 'Collection status', sourceOk: '{added} added · {seen} read', sourceFailed: 'Collection failed', lastSuccess: 'Last success', sourceUnused: 'Not collected yet', sourceDisabled: 'Disabled', skipped: '{count} reposts or invalid entries skipped',
+  FETCH_FAILED: 'Connection failed or timed out. The next collection will retry.', INVALID_FEED: 'This address did not return valid RSS or Atom.', INVALID_ITEMS: 'No usable article links in this feed.', INVALID_RESPONSE: 'The source returned unreadable data. Its interface may have changed.', AUTHOR_CHECK_FAILED: 'Post authors could not be confirmed. Unconfirmed posts are not saved.', HTTP_ERROR: 'The source server rejected the request.', FEED_TOO_LARGE: 'The response exceeded the collection limit.', STORAGE_FAILED: 'Could not save news. Check local storage and retry.',
+  sourceName: 'Source name', sourceUrl: 'Source URL', sourceKind: 'Source type', kind_feed: 'RSS / Atom', kind_factbase: 'Factba.se posts API', kind_xtracker: 'XTracker posts API', kind_wallstreetcn: 'Wallstreetcn search API', speaker: 'Speaker', speakerHint: 'Only for sources of this person’s own posts', speakerPost: '{speaker}’s own post', category: 'Category', enabled: 'Enabled', addSource: 'Add source', removeSource: 'Remove source', sourceLimit: 'Up to 20 sources. Name, category and a unique HTTPS URL are required.',
+  automatic: 'Scheduled collection', interval: 'Interval (minutes)', automaticHint: 'Runs while the local service is running.', save: 'Save settings', saving: 'Saving', cancel: 'Cancel', saved: 'Source settings saved', collectedDone: 'Collection finished. Check the source results.',
+  prev: 'Previous', next: 'Next', page: 'Page {page}', timezone: 'Dates use {zone}', dateHint: 'Published today uses source dates. Collected today can include older reports.',
+  sourceEmpty: 'No news sources configured', creating: 'Preparing', createError: 'Could not open a draft. Select a workspace and retry.',
+  imageError: 'This image could not be saved.', openImage: 'Open image', imagesTruncated: 'Only the first {count} images were saved.', detailError: 'The original page could not be read. Showing the text saved during collection.', preparing: 'Preparing article and images…', prepareError: 'Could not prepare the article. No session was opened. Check that the original page is accessible, then retry Create from this.',
+  draft: 'Create a factual news video using the configured default duration (at most 30 seconds). Save the plan, then proceed to generation using the plugin’s configured confirmation policy. Read news_video_catalog and follow its director configuration: a connected conversational story, natural delivery, commentary and a clean ending. Use the configured presenter reference when available. Arrange all relevant article images with the news cover as readable cards, entrances, highlights and transitions; do not arbitrarily select only two. Inherit the saved BGM choice. Read news_read, then extract article images with news_video_images. Do not use web_fetch on image URLs. After generation, wait for the automatic inspection and return project/video links with its findings. Use continuous speech with subtitles. Preserve its source and actual publication date. Collection time is not the event date.\nArticle ID: {id}\nTitle: {title}\nOriginal: {url}',
+}

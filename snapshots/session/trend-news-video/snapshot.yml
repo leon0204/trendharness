@@ -1,0 +1,8 @@
+version: 1
+scenario: trend-news-video
+profile: headless
+composition: trend-news-video
+recording: authored
+header:
+  class: trend-news-video
+  pin: true

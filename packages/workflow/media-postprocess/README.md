@@ -29,6 +29,16 @@ Supply exactly one authorized video file or URL and ordered captions containing 
 
 Successful calls return video, SRT, ASS and manifest paths. Use `present` for downloadable deliverables. Outputs live under a conversation-specific directory and remain after restart. The manifest records source content hash, original captions, offset, rendered pages, styling, encoding and measured media properties. The source video is never overwritten. Rendering preserves source dimensions and copies its audio track; output validation checks dimensions, audio presence and duration. Invalid input, cancellation, missing codecs or failed verification remove unpublished files. Retrying starts only another local subtitle render, never video generation.
 
+Enable the optional `music` configuration with `storageDomain` to mount `ctx.mediaMusic` and `media_music`. Import bounded audio bytes, preview normalized audio, and choose a persistent default per workflow. Music files live in `outputRoot/music-library`; metadata and defaults use the `media_music` storage domain. New plans copy the choice so later default changes cannot alter reviewed plans. Uploads validate canonical base64 by decoding and re-encoding within the configured byte budget, including multi-megabyte audio. Imports validate audio and duration with ffprobe, normalize loudness and deduplicate original file hashes. Library capacity, byte/duration limits, default gain and fades are configurable.
+
+`mixMusic` copies the original video packets, retains its narration, loops or trims the selected track, applies fades and lowers music during speech. It verifies output dimensions, audio presence and duration before publication. Its manifest retains the music selection. Supply a video without existing music: this operation cannot separate or remove an embedded soundtrack. Preview bytes and audio file contents never enter the model context; tools return track metadata and local results.
+
+`musicFile` resolves a frozen track identity and exports its normalized audio as MP3 for provider attachment upload. It rejects missing files before generation; host paths never enter model output. Existing M4A previews and local mixing use the retained library source.
+
+`mediaPostprocess.inspect` copies an authorized video, probes its metadata, decodes the entire file and retains evenly spaced JPEG samples, a SHA-256 digest and a JSON manifest. Callers supply `frameCount` and `frameMaxWidth`; existing download limits and subprocess deadlines apply. It never edits the source or infers speech alignment, subtitle accuracy or visual quality. The news workflow consumes this evidence through logged vision reads. Cancellation removes unpublished evidence; completed evidence is conversation-owned.
+
+<a id="understand-the-implementation"></a>
+
 ## Understand the implementation
 
 The [runtime](src/runtime.ts) owns bounded downloads, subprocess cancellation, output validation and atomic publication. [Subtitle formatting](src/subtitles.ts) owns supplied-timeline validation and SRT/ASS generation. Disposal aborts and drains active renders. The independent tool and marketing adapter are consumers of the same service. Marketing resolves exact saved narration and asks for a video choice when its receipt contains several videos.

@@ -1,0 +1,61 @@
+[
+  {
+    "insert": [
+      {
+        "id": "media-pavo",
+        "name": "@deepseek-ai/dsh-media-pavo",
+        "config": {
+          "executable": "pavo",
+          "cwd": "/tmp",
+          "environment": "test",
+          "apiUrl": "https://example.com/api",
+          "webUrl": "https://example.com",
+          "waitSeconds": 1,
+          "timeoutMs": 2000,
+          "graceMs": 100,
+          "maxOutputBytes": 1048576
+        }
+      },
+      {
+        "id": "news-drama",
+        "name": "@deepseek-ai/dsh-news-drama",
+        "config": {
+          "series": {
+            "title": "省点事小剧场",
+            "audience": "关注日常开销的上班族",
+            "promise": "每集一个完整生活笑点",
+            "cast": [
+              {
+                "id": "A",
+                "name": "噜噜",
+                "appearance": "黄色河马，头顶橙子，橙色短裤",
+                "personality": "爱尝试省钱办法",
+                "voice": "活泼自然"
+              },
+              {
+                "id": "B",
+                "name": "噜妹",
+                "appearance": "黄色河马，花边帽，粉色连体衣",
+                "personality": "善于追问，也有小爱好",
+                "voice": "松弛清楚"
+              }
+            ],
+            "defaultDurationSeconds": 40,
+            "minDurationSeconds": 20,
+            "maxDurationSeconds": 60,
+            "maxShotSeconds": 15,
+            "maxSpeechCharsPerSecond": 5,
+            "videoModelPreference": "seedance-2-0-fast",
+            "videoResolution": "fhd"
+          },
+          "requireConfirmation": true,
+          "allowedTools": [
+            "drama_catalog",
+            "drama_plan",
+            "drama_media"
+          ]
+        }
+      }
+    ]
+  }
+]

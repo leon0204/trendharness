@@ -1,0 +1,8 @@
+version: 1
+scenario: trend-news-drama
+profile: headless
+composition: trend-news-drama
+recording: authored
+header:
+  class: trend-news-drama
+  pin: true

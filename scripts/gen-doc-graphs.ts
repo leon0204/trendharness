@@ -949,11 +949,26 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'One engine per context, as in bash, with no named-provider registry; the general workflow and fixed Ralph consumers start runs whose agent() calls fan out through ctx.subagents.',
   },
   {
+    key: 'news', pkg: 'news-collector', title: 'Retained news library', mode: 'service',
+    consumers: ['client-ui-news', 'news-video'],
+    note: 'Collects configured feeds, retains source-attributed articles and serves the browser and logged news tools without model calls.',
+  },
+  {
+    key: 'pavoMedia', pkg: 'media-pavo', title: 'Pavo canvas media transport', mode: 'core',
+    consumers: ['news-drama', 'news-video'],
+    note: 'Submits and recovers canvas operations; workflow consumers own consent and durable reservations. Marketing also reuses the transport class with its existing deployment config.',
+  },
+  {
+    key: 'mediaMusic', pkg: 'media-postprocess', title: 'Retained music library', mode: 'service',
+    consumers: ['client-ui-news', 'news-video'],
+    note: 'Stores imported audio and per-workflow defaults; saved plans capture a choice for local mixing without provider generation.',
+  },
+  {
     key: 'mediaPostprocess',
     pkg: 'media-postprocess',
     title: 'Local media postprocessing',
     mode: 'core',
-    consumers: ['marketing'],
+    consumers: ['marketing', 'news-drama', 'news-video'],
     note: 'Burns supplied caption timelines into new videos through local FFmpeg; business plugins reuse the service without submitting provider generation.',
   },
   {

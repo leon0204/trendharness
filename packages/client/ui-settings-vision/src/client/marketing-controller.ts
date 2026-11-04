@@ -3,7 +3,7 @@ import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { SettingsFormModel, type SettingsFormActions, type SettingsFormScope, type SettingsFormShell } from '@deepseek-ai/dsh-client-ui-primitives'
 
 /** Marketing fields exposed by the Host settings schema. */
-export interface MarketingSettings { requireConfirmation: boolean; quality: QualityDraft }
+export interface MarketingSettings { requireConfirmation: boolean; quality: QualityDraft; defaultDurationSeconds: number; resolutionCeiling?: 'hd' | 'fhd' | 'uhd' }
 /** Editable provider codes and resolution tiers, including incomplete model names. */
 export interface QualityDraft {
   videoModel: string
@@ -13,7 +13,12 @@ export interface QualityDraft {
   exportResolution: string
 }
 /** Renderable preference and shared form status. */
-export interface MarketingSettingsState extends SettingsFormShell { requireConfirmation: boolean; quality: QualityDraft | undefined }
+export interface MarketingSettingsState extends SettingsFormShell {
+  requireConfirmation: boolean
+  quality: QualityDraft | undefined
+  defaultDurationSeconds: number | undefined
+  resolutionCeiling: string | undefined
+}
 /** Settings actions and observable state injected into the card. */
 export interface MarketingSettingsFace extends SettingsFormActions { hooks: { marketing: SnapshotStore<MarketingSettingsState> } }
 
@@ -29,9 +34,11 @@ function readQuality(text: string): QualityDraft | undefined {
     imageModel: item.imageModel, imageResolution: item.imageResolution, exportResolution: item.exportResolution }
 }
 
-function validQuality(value: QualityDraft): boolean {
+function validQuality(value: QualityDraft, ceiling?: string): boolean {
   const tiers = ['hd', 'fhd', 'uhd']
   const model = (code: string) => code !== 'auto' && code.length <= 100 && /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(code)
+  if (ceiling && [value.videoResolution, value.imageResolution, value.exportResolution]
+    .some(tier => tiers.indexOf(tier) > tiers.indexOf(ceiling))) return false
   return model(value.videoModel) && model(value.imageModel) && tiers.includes(value.videoResolution)
     && tiers.includes(value.exportResolution) && ['hd', 'uhd'].includes(value.imageResolution)
     && tiers.indexOf(value.exportResolution) >= tiers.indexOf(value.videoResolution)
@@ -48,10 +55,12 @@ export class MarketingSettingsController {
         parse: text => text === 'true' || text === 'false' ? { kind: 'set', value: text === 'true' } : undefined },
       { field: 'quality', format: value => value === undefined ? '' : JSON.stringify(value), parse: (text) => {
         const value = readQuality(text)
-        return value && validQuality(value) ? { kind: 'set', value } : undefined
+        return value && validQuality(value, scope.getSnapshot().value?.resolutionCeiling) ? { kind: 'set', value } : undefined
       } },
     ])
     this.store = this.form.bind(() => ({ ...this.form.shell(),
+      resolutionCeiling: scope.getSnapshot().value?.resolutionCeiling,
+      defaultDurationSeconds: scope.getSnapshot().value?.defaultDurationSeconds,
       requireConfirmation: this.form.field('requireConfirmation').text === 'true', quality: readQuality(this.form.field('quality').text) }))
   }
   /** Bind state and actions to the settings card.

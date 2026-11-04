@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/workflow/news-collector/README.md
+/:
+  en: 3eff61a7c4114201
+  zh: 64658ee1ae1a197d
+/deepseek-ai-dsh-news-collector:
+  en: ecc13f5092b555fc
+  zh: 5be94edbdb88d52c
+/deepseek-ai-dsh-news-collector/summary:
+  en: c6cf8b0406fa0460
+  zh: 958ac9c4f52ee8e4
+/deepseek-ai-dsh-news-collector/table-of-contents:
+  en: 2fee9973f19f9401
+  zh: be4649a45bb273d9
+/deepseek-ai-dsh-news-collector/use-this-package:
+  en: 29c327d3ce94f627
+  zh: abad25a565e1a97c
+/deepseek-ai-dsh-news-collector/understand-the-implementation:
+  en: 07b3ed108122150e
+  zh: 6ff361760b354222
+/deepseek-ai-dsh-news-collector/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-news-collector/model-experience/retained-news:
+  en: 3d818b672940fa65
+  zh: e996f6d0932afbde
+/deepseek-ai-dsh-news-collector/model-experience/retained-news/what-the-model-sees:
+  en: 9f05a9ee8852350d
+  zh: a1450aec05af89d5
+/deepseek-ai-dsh-news-collector/model-experience/retained-news/token-effect:
+  en: 40cb974a8ab62f3d
+  zh: d4368a7389608136
+/deepseek-ai-dsh-news-collector/model-experience/retained-news/kv-cache-effect:
+  en: 3ca8ca05b15bb954
+  zh: b1814df61612fe00
+/deepseek-ai-dsh-news-collector/known-limitations-and-deferred-work:
+  en: 50d7365dade605d0
+  zh: 5ccd5fe14fb2ea28
+/deepseek-ai-dsh-news-collector/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

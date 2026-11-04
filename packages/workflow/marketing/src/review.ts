@@ -1,6 +1,6 @@
 /** Exact pre-dispatch inputs and saved generation targets; actual outputs require verification. */
 import type { PavoConfig } from './media.ts'
-import { renderProductionPrompt, type MarketingPlan } from './plan.ts'
+import { renderDuration, renderProductionPrompt, type MarketingPlan } from './plan.ts'
 import { qualityForExecution, renderQuality } from './quality.ts'
 
 /** Inputs known before uploading references or creating a remote project. */
@@ -51,17 +51,18 @@ export function renderGenerationReview(preview: GenerationPreview): string {
     `目标 API：${preview.target.apiUrl}\n\n项目网页：${preview.target.projectWebUrl}`,
     `模式：外部 Pavo 画布 Agent。${preview.requireConfirmation ? '确认后才会上传素材、创建项目并提交生成。' : '预览确认已关闭；执行 generate 将直接提交。'}关闭此预览不会提交任务。`,
     `视频：${preview.plan.durationSeconds} 秒，${preview.plan.aspectRatio}，${preview.plan.shots.length} 个剪辑镜头。素材顺序：${preview.references.map(item => item.role).join(' → ')}。`,
+    renderDuration(preview.plan),
     renderQuality(preview.plan.quality === undefined ? undefined : qualityForExecution(preview.plan.quality, 'agent')),
     `场景：${preview.plan.scene}\n\n角色：${preview.plan.actors.map(actor => `${actor.id} · ${actor.name ?? actor.appearance}`).join('；')}`,
     ...(preview.plan.version === 2 ? [
       `创意：${preview.plan.creative.concept}\n\n开头：${preview.plan.creative.hook.title}；亮点：${preview.plan.creative.highlights.map(entry => entry.title).join('、')}。`,
       ['| 旁白时间（秒） | 连续口播 / 字幕 |', '| --- | --- |', ...preview.plan.creative.narration.map(segment => `| ${segment.startSeconds}–${segment.endSeconds} | ${cell(segment.text)} |`)].join('\n'),
       ['| 画面时间（秒） | 源片段 / 取用起点 | 动作 |', '| --- | --- | --- |', ...preview.plan.shots.map(shot => `| ${shot.startSeconds}–${shot.startSeconds + shot.durationSeconds} | ${cell(shot.clipId)} / ${shot.sourceStartSeconds}s | ${cell(shot.action)} |`)].join('\n'),
-      `生成 ${preview.plan.creative.clips.length} 个源片段，共用一条旁白。镜头可以跨旁白句子剪切；动作接续要求：${preview.plan.creative.continuity.join('；')}。这是向外部 Agent 提出的执行要求，尚未验证成片。`,
+      `将 ${preview.plan.creative.clips.length} 组画面设计合并进一次原生音画生成，解说随视频生成；动作接续要求：${preview.plan.creative.continuity.join('；')}。这是向外部 Agent 提出的执行要求，尚未验证成片。`,
     ] : [
       ['| 时间（秒） | 角色 | 台词 | 动作 |', '| --- | --- | --- | --- |', ...preview.plan.shots.map(shot =>
         `| ${shot.startSeconds}–${shot.startSeconds + shot.durationSeconds} | ${shot.speaker} | ${cell(shot.dialogue)} | ${cell(shot.action)} |`)].join('\n'),
-      '此旧版方案按镜头独立生成，未约束跨镜头动作状态或统一音轨。',
+      '此旧版方案的镜头与台词将在同一次原生音画视频请求中执行。',
     ]),
     '以上是生成目标，尚未核验实际成片。模型、实际生成参数、音色及合成工具由外部 Agent 核对能力后选择。',
     `完整输入（包括场景、角色、每句台词、分镜与实际发送的 prompt）：\n\n${fence}json\n${json}\n${fence}`,

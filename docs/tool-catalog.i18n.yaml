@@ -9,14 +9,68 @@
   en: 6cc2cd9ced70bb09
   zh: 1c0e6cb4ba2ed637
 /tool-schema-catalog/tool-package-map:
-  en: 70852558a788aaff
-  zh: 0aecdb47f1f37a2e
+  en: b8dffa9fa42eae7c
+  zh: d942c90b80d60256
+/tool-schema-catalog/deepseek-ai-dsh-news-collector:
+  en: 999a86770833f142
+  zh: 999a86770833f142
+/tool-schema-catalog/deepseek-ai-dsh-news-collector/news-list:
+  en: 2ea0c74bc0eaf3f1
+  zh: b92ff1800c255381
+/tool-schema-catalog/deepseek-ai-dsh-news-collector/news-read:
+  en: a76fb2af0bd7bec9
+  zh: 79625a12b49ceb94
+/tool-schema-catalog/deepseek-ai-dsh-news-collector/news-refresh:
+  en: ccdd6a39f8e2979d
+  zh: ddade4e8bfac808b
 /tool-schema-catalog/deepseek-ai-dsh-media-postprocess:
   en: 8558dfa738015b48
   zh: 8558dfa738015b48
+/tool-schema-catalog/deepseek-ai-dsh-media-postprocess/media-music:
+  en: 503d24b5ff5fee99
+  zh: 64aa420fde7cd8c6
 /tool-schema-catalog/deepseek-ai-dsh-media-postprocess/video-subtitles:
-  en: 8d97453aaeccccb0
-  zh: 8144ade5fa037351
+  en: fa7d2d909386b458
+  zh: 6f94435f2d180438
+/tool-schema-catalog/deepseek-ai-dsh-news-drama:
+  en: e74550901a250147
+  zh: e74550901a250147
+/tool-schema-catalog/deepseek-ai-dsh-news-drama/drama-catalog:
+  en: 7ca16e72f4cd42d6
+  zh: 7875e410323b5a20
+/tool-schema-catalog/deepseek-ai-dsh-news-drama/drama-media:
+  en: a764b50c6c0b8146
+  zh: 6b27e316edd4e7ca
+/tool-schema-catalog/deepseek-ai-dsh-news-drama/drama-plan:
+  en: da9450a3c40e0af5
+  zh: e94f896cad066642
+/tool-schema-catalog/deepseek-ai-dsh-publishing:
+  en: d1575a8056dfd919
+  zh: d1575a8056dfd919
+/tool-schema-catalog/deepseek-ai-dsh-publishing/publish-fill:
+  en: e715bd8fcd329675
+  zh: 61ff2026ad86612a
+/tool-schema-catalog/deepseek-ai-dsh-publishing/publish-prepare:
+  en: 4dc355a28f0699aa
+  zh: 013b130b0b8674b8
+/tool-schema-catalog/deepseek-ai-dsh-news-video:
+  en: b7a52a9afd44a650
+  zh: b7a52a9afd44a650
+/tool-schema-catalog/deepseek-ai-dsh-news-video/news-video-catalog:
+  en: 1c8bf95f359a4b70
+  zh: 1c8bf95f359a4b70
+/tool-schema-catalog/deepseek-ai-dsh-news-video/news-video-images:
+  en: 4c7d2cab633376ff
+  zh: 451512809d8d5dd5
+/tool-schema-catalog/deepseek-ai-dsh-news-video/news-video-media:
+  en: 17366ac945c087f9
+  zh: 17366ac945c087f9
+/tool-schema-catalog/deepseek-ai-dsh-news-video/news-video-plan:
+  en: 5b909ec014538674
+  zh: 58af8c1288451033
+/tool-schema-catalog/deepseek-ai-dsh-news-video/news-video-prepare:
+  en: 95e8c4083b4772ca
+  zh: 95e8c4083b4772ca
 /tool-schema-catalog/deepseek-ai-dsh-marketing:
   en: dd74e3033f1901b8
   zh: dd74e3033f1901b8
@@ -24,11 +78,11 @@
   en: a3a27d2b0ad43388
   zh: 1a85e860430d2927
 /tool-schema-catalog/deepseek-ai-dsh-marketing/marketing-media:
-  en: 0cee198d90656dfc
-  zh: eb93f4a64324cc80
+  en: ad1663ddb7ff11e4
+  zh: 0b8363ec2832a2fb
 /tool-schema-catalog/deepseek-ai-dsh-marketing/marketing-plan:
-  en: 599799b52710a970
-  zh: a3f14cb52a265cc9
+  en: a95ae02c6d047d84
+  zh: 762d37f56934a6b3
 /tool-schema-catalog/deepseek-ai-dsh-marketing/marketing-templates:
   en: 765aec88bd7ed71c
   zh: 20d664b978358a88

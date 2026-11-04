@@ -21,15 +21,22 @@ export function MarketingCard(props: PropsRuntime<'plugins.item'> & PropsLocale<
       <label>{t('confirmation')}</label>
       <Switch checked={state.requireConfirmation} label={t('confirmation')} disabled={!state.writable || state.saving} onChange={(value) => { props.edit('requireConfirmation', String(value)) }} />
     </div>
+    <p className={css.hint}>{t('confirmationHint')}</p>
     <p className={css.hint}>{t('marketingHint')}</p>
+    {state.defaultDurationSeconds !== undefined && <p className={css.hint}>{t('planningDefaults', { seconds: state.defaultDurationSeconds })}</p>}
     <p className={css.hint}>{t('agentModelSelection')}</p>
+    {state.resolutionCeiling && <p className={css.hint}>{t('resolutionCeiling', { tier: state.resolutionCeiling })}</p>}
     {quality && <div className={css.fields}>
+      <label>{t('videoModel')}
+        <Input aria-label={t('videoModel')} value={quality.videoModel} disabled={disabled}
+          onChange={(event) => { update('videoModel', event.target.value) }} />
+      </label>
       {(['videoResolution', 'imageResolution', 'exportResolution'] as const).map(field => <label key={field}>{t(field)}
         <select className={css.select} aria-label={t(field)} value={quality[field]} disabled={disabled}
           onChange={(event) => { update(field, event.target.value) }}>
-          {field === 'imageResolution'
-            ? <><option value="hd">{t('image2k')}</option><option value="uhd">{t('image4k')}</option></>
-            : <><option value="hd">{t('video720')}</option><option value="fhd">{t('video1080')}</option><option value="uhd">{t('video4k')}</option></>}
+          <option value="hd">{t(field === 'imageResolution' ? 'image2k' : 'video720')}</option>
+          {field !== 'imageResolution' && state.resolutionCeiling !== 'hd' && <option value="fhd">{t('video1080')}</option>}
+          {(!state.resolutionCeiling || state.resolutionCeiling === 'uhd') && <option value="uhd">{t(field === 'imageResolution' ? 'image4k' : 'video4k')}</option>}
         </select>
       </label>)}
     </div>}
@@ -37,10 +44,10 @@ export function MarketingCard(props: PropsRuntime<'plugins.item'> & PropsLocale<
       <summary>{t('explicitModelDefaults')}</summary>
       <p className={css.hint}>{t('explicitModelHint')}</p>
       <div className={css.fields}>
-        {(['videoModel', 'imageModel'] as const).map(field => <label key={field}>{t(field)}
-          <Input aria-label={t(field)} value={quality[field]} disabled={disabled}
-            onChange={(event) => { update(field, event.target.value) }} />
-        </label>)}
+        <label>{t('imageModel')}
+          <Input aria-label={t('imageModel')} value={quality.imageModel} disabled={disabled}
+            onChange={(event) => { update('imageModel', event.target.value) }} />
+        </label>
       </div>
     </details>}
     <p className={`${css.hint} ${css.options}`}>{t('qualityHint')}</p>

@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-news/README.md
+/:
+  en: 49379ab4805e1050
+  zh: f93fa4694b1443a4
+/deepseek-ai-dsh-client-ui-news:
+  en: 11a644b6a33fd100
+  zh: 1fa9ffb5b43e6d86
+/deepseek-ai-dsh-client-ui-news/summary:
+  en: 6d427f312fbfd48e
+  zh: 0f1c33b920b6a905
+/deepseek-ai-dsh-client-ui-news/table-of-contents:
+  en: 2fee9973f19f9401
+  zh: be4649a45bb273d9
+/deepseek-ai-dsh-client-ui-news/use-this-package:
+  en: 68fa93e394393a4e
+  zh: 00a87b124cd794e7
+/deepseek-ai-dsh-client-ui-news/understand-the-implementation:
+  en: 255d262cdea67a4a
+  zh: c7fd5e3384bcea63
+/deepseek-ai-dsh-client-ui-news/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-client-ui-news/model-experience/creation-drafts:
+  en: 7f689f0c70b9d416
+  zh: 3ffb347c388cc464
+/deepseek-ai-dsh-client-ui-news/model-experience/creation-drafts/what-the-model-sees:
+  en: d2182e6a09581ae6
+  zh: afcb9b14c15158c6
+/deepseek-ai-dsh-client-ui-news/model-experience/creation-drafts/token-effect:
+  en: 5ff6726a3546ab5b
+  zh: 2404f3d5fe176c5d
+/deepseek-ai-dsh-client-ui-news/model-experience/creation-drafts/kv-cache-effect:
+  en: 3ca8ca05b15bb954
+  zh: b1814df61612fe00
+/deepseek-ai-dsh-client-ui-news/known-limitations-and-deferred-work:
+  en: 26fd42309fa28938
+  zh: 83e60f7a8983f35f
+/deepseek-ai-dsh-client-ui-news/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

@@ -25,7 +25,11 @@ Staged configuration pages for image analysis priorities, marketing media qualit
 
 Open Plugins → Image models. Reorder named routes, edit provider/model IDs, enable entries and configure failure switching and per-model timeout. Save commits all edits atomically; leaving the page discards drafts. Restore defaults stages the deployment defaults and still requires Save.
 
-Open Plugins → Marketing studio to choose whether external generation needs a preview and explicit confirmation. The active Pavo canvas Agent mode sends generation and export resolution goals; the external Agent selects image, video and audio models. Model defaults for other modes remain in a collapsed section and are unused in the active mode. Save persists defaults for new plans; existing plans and tasks retain their targets, and an open review retains its original policy. Export resolution cannot be lower than video generation resolution; the external Agent checks the goals and reports capability limits. The page appears only when the Host serves `marketing`.
+Open Plugins → Marketing studio to review the configured planning defaults, edit the video model preference and resolution goals, and choose whether generation needs confirmation. Pavo canvas Agent receives the preference and checks capabilities before deciding actual models, clip splitting and parameters; instructions require explaining substitutions or unmet goals. The image model code for explicit generation remains in a collapsed section. Saved quality applies to new plans; existing plans and tasks retain their saved targets. Export resolution cannot be lower than generation resolution. The page appears only when the Host serves `marketing`.
+
+When marketing declares `resolutionCeiling`, the quality selectors expose only allowed tiers and reject higher drafts. The displayed targets apply to new plans; submitted jobs retain their original media.
+
+Open Plugins → News video or Short-drama studio for the same per-workflow “Confirm the plan before generation” switch. Each card appears when its workflow is served. Saved review changes apply to the next submission, including an existing unsubmitted plan, without restarting or remounting the workflow. Off proceeds directly for generation requests; explicit plan-only requests still stop at preview. Open review cards still require an answer. News retries use this preference too. Settings are persisted by the Host in the writable profile patch.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation

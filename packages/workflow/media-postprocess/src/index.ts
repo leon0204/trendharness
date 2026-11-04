@@ -7,9 +7,15 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-working-directory'
 import { cueSchema, MediaPostprocessError } from './subtitles.ts'
 import { MediaPostprocessRuntime } from './runtime.ts'
+import { MediaMusic } from './music.ts'
+import { installMusicTool } from './music-tools.ts'
 import type { MediaPostprocessConfig, SubtitleRequest } from './runtime.ts'
 
+export { MediaMusic } from './music.ts'
+export { musicChoiceSchema } from './music-schema.ts'
+export type * from './music-types.ts'
 export type { SubtitleCue } from './subtitles.ts'
+export type { VideoInspection, VideoInspectionRequest } from './inspection.ts'
 export { MediaPostprocessRuntime } from './runtime.ts'
 export type { MediaPostprocessConfig, SubtitleRequest, SubtitleResult, SubtitleJobId } from './runtime.ts'
 
@@ -26,6 +32,11 @@ export const name = 'media-postprocess'
 export const inject = ['tools', 'fs', 'subprocess', 'workingDirectory']
 /** All encoding, layout and resource limits are deployment-configurable. */
 export const Config: z<MediaPostprocessConfig> = z.object({
+  music: z.union([z.const(null), z.object({
+    maxBytes: z.number().step(1).min(1).max(52428800).required(), maxTracks: z.number().step(1).min(1).max(500).required(),
+    maxDurationSeconds: z.number().min(1).max(3600).required(), defaultGainDb: z.number().min(-40).max(-6).required(),
+    fadeSeconds: z.number().min(0).max(5).required(),
+  })]).default(null),
   outputRoot: z.string().required(), ffmpeg: z.string().required(), ffprobe: z.string().required(),
   allowedDownloadHosts: z.array(z.string()).required(),
   maxVideoBytes: z.number().step(1).min(1).required(), maxDurationSeconds: z.number().min(1).required(),
@@ -51,6 +62,10 @@ export function apply(ctx: Context, config: MediaPostprocessConfig): void {
   const runtime = new MediaPostprocessRuntime(ctx.fs, ctx.subprocess, config)
   ctx.effect(() => ctx.provide('mediaPostprocess', runtime))
   ctx.effect(() => () => runtime.dispose())
+  if (config.music) {
+    ctx.plugin(MediaMusic, config.music)
+    ctx.inject(['mediaMusic'], installMusicTool)
+  }
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'video_subtitles',
     description: 'Burn supplied timed captions into a new video using local FFmpeg, without generating video or modifying the original. Use when the user asks to add subtitles. Supply one authorized video_file or downloadable video_url, plus exact cues from an existing plan or the user. Do not invent timestamps or claim audio alignment was verified. For a saved marketing plan use marketing_media action=subtitles to retrieve its exact narration automatically. Positive offset_seconds delays all captions. Returns MP4, SRT, ASS and a manifest; use present to deliver the video and SRT. This tool does not perform speech recognition or improve source resolution.',

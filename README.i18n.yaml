@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /trendharness:
-  en: 6cbae4db0a6b2f88
-  zh: 7150e1083678ccfa
+  en: 9f03475f449a64fc
+  zh: 3e27c30d336a7a6b
 /trendharness/what-works:
-  en: b89f36aeefb64e37
-  zh: ec432b4c74c449b0
+  en: dc1c97afb2962724
+  zh: ccc884c7d6cf287c
 /trendharness/start-locally:
-  en: b4976dfe27614576
-  zh: befa3a1815f85679
+  en: 81face2364ec883b
+  zh: d100ed1b7d2033a4
 /trendharness/where-to-work:
-  en: a5b5fd3255e66800
-  zh: 7f7f01d2c1f28c5c
+  en: c8e7f3a0995c8709
+  zh: e354ed42ea3e8c25
 /trendharness/configuration-and-data:
-  en: aad2143480a9c9f3
-  zh: cdfb5c4fecf3c617
+  en: e64d35abb1f8a81e
+  zh: dd13b3a59a9e76e8
 /trendharness/license-and-upstream:
   en: 58e1a5488bdf4948
   zh: beabee36515d6e17

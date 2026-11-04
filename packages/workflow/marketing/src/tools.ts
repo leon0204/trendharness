@@ -10,7 +10,7 @@ import type {} from '@deepseek-ai/dsh-fs'
 import type {} from '@deepseek-ai/dsh-working-directory'
 import type {} from '@deepseek-ai/dsh-attachment'
 import type { MarketingPlanId } from './plan.ts'
-import { briefSchema, templates } from './plan.ts'
+import { briefSchema, renderDuration, templates } from './plan.ts'
 import { MarketingError, parseCanvasId } from './media.ts'
 import type { MarketingRuntime } from './runtime.ts'
 import type { MarketingJob } from './storage.ts'
@@ -63,10 +63,13 @@ export function installTools(ctx: Context, runtime: MarketingRuntime, config: Co
     name: 'marketing_catalog',
     description: 'Read opening techniques and content highlights before designing a marketing video. These entries are creative guidance, not verified product facts. Reuse explicit user preferences or a supplied reference direction; otherwise select a suitable opening and highlights automatically from the product. Missing creative preferences do not block planning. Offer a choice only when the user asks to choose or compare. Choosing a direction never authorizes external generation.',
     parameters: {}, output: jsonOutput,
-    execute() { const quality = resolveQuality(undefined, config.quality.get(), runtime.modelSelection)
+    execute() { const quality = resolveQuality(undefined, config.quality.get(), runtime.modelSelection, config.resolutionCeiling)
+      const duration = config.defaultDurationSeconds.get()
       return Promise.resolve(JSON.stringify({ ...creativeCatalog, modelSelection: runtime.modelSelection,
+        planningSummary: `默认规划：未指定时长时以 ${duration} 秒成片为目标，9:16 竖屏，商品为主，一条原生音画视频。开头、亮点和场景自动选择，可通过对话修改；全部画面和台词在同一次生成中执行，不独立生成 TTS。`,
         quality, qualitySummary: renderQuality(quality), limits: {
-          defaultDurationSeconds: config.defaultDurationSeconds, minShotSeconds: config.minShotSeconds,
+          defaultDurationSeconds: duration, maxDurationSeconds: config.maxDurationSeconds, resolutionCeiling: config.resolutionCeiling,
+          minShotSeconds: config.minShotSeconds,
           maxShotSeconds: config.maxShotSeconds, maxSpeechCharsPerSecond: config.maxSpeechCharsPerSecond,
         } })) },
   })))
@@ -78,7 +81,7 @@ export function installTools(ctx: Context, runtime: MarketingRuntime, config: Co
   })))
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'marketing_plan',
-    description: 'Prepare and persist a marketing production plan without generating media. For new video requests supply creative (automatically selected catalog hook/highlights, concept, source clips, edit ranges, continuous narration and sound), and OMIT dialogue entirely. One product image is sufficient: infer creative choices and write all production parameters yourself; do not ask the user to fill them in. Without creative this uses the legacy six-shot recipe and optional six dialogue lines. Understand material with analyze_image; use marketing_catalog and existing user choices before planning. Present the saved plan exactly. Facts must be [{text,source,confirmed:false}]; screenshots do not verify offers. Preserve unknown conditions. Named actors require identityMode=reference with a photo attachment from this conversation, or fictional only if the user chose invented appearances. Do not use the product image as an actor photo. Ask for missing photos in a normal reply. Scene/cast choices and this saved plan do not approve media generation.',
+    description: 'Prepare and persist a marketing production plan without generating media. For new video requests supply creative (automatically selected catalog hook/highlights, concept, source clips, edit ranges, native speech and sound), and OMIT dialogue entirely. One product image is sufficient: infer creative choices and write all production parameters yourself; do not ask the user to fill them in. Without creative this uses the legacy six-shot recipe and optional six dialogue lines. Understand material with analyze_image; use marketing_catalog and existing user choices before planning. Present the saved plan exactly. Facts must be [{text,source,confirmed:false}]; screenshots do not verify offers. Preserve unknown conditions. Named actors require identityMode=reference with a photo attachment from this conversation, or fictional only if the user chose invented appearances. Do not use the product image as an actor photo. Ask for missing photos in a normal reply. Scene/cast choices and this saved plan do not approve media generation.',
     parameters: {
       template: { type: 'string', enum: ['food-duo-table', 'food-duo-home', 'product-showcase'], required: true },
       product: { type: 'string', required: true },
@@ -101,7 +104,7 @@ export function installTools(ctx: Context, runtime: MarketingRuntime, config: Co
         identityMode: { type: 'string', enum: ['fictional', 'reference'], description: 'Required for named characters. reference uses a supplied photo; fictional requires the user to choose an invented appearance.' },
         referenceAttachmentId: { type: 'string', description: 'Required for reference mode. Exact sha256: attachment id of this character photo from the current conversation.' },
       } } },
-      durationSeconds: { type: 'number', description: 'Optional exact finished duration. For directed plans, omit unless an exact total was requested; the backend calculates it from creative.edits. Legacy plans use the deployment default.' },
+      durationSeconds: { type: 'number', description: 'Optional exact finished duration requested by the user. Otherwise design edits to total the defaultDurationSeconds returned by marketing_catalog and omit this field. The backend derives the saved duration from those edits, not from the sum of source clips.' },
       dialogue: { type: 'array', description: 'Optional six short lines, no speaker prefixes. At 30 seconds, at most 25 characters per line including punctuation. Omit to use the template dialogue. Do not add unsupported claims.', items: { type: 'string' } },
       creative: { type: 'object', description: 'Use for new videos, including image-only requests. Overrides the legacy six-shot structure. Keep scene/cast from the chosen template. Separate continuous narration from edited shots and source generation clips; do not also supply dialogue.', additionalProperties: false, properties: {
         hook: { type: 'string', required: true, description: 'Opening id from marketing_catalog.' },
@@ -135,12 +138,12 @@ export function installTools(ctx: Context, runtime: MarketingRuntime, config: Co
         if (actor.referenceAttachmentId && !uploaded.has(actor.referenceAttachmentId)) throw new MarketingError('IMAGE_NOT_IN_SESSION', `Upload the photo for ${actor.name ?? 'this character'} to this conversation first`)
       }
       const plan = await runtime.prepare(agent.id, brief)
-      return JSON.stringify({ ...plan, qualitySummary: renderQuality(plan.quality) })
+      return JSON.stringify({ ...plan, durationSummary: renderDuration(plan), qualitySummary: renderQuality(plan.quality) })
     },
   })))
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'marketing_media',
-    description: 'Preview, generate, inspect or resume a saved marketing plan through Pavo canvas Agent. Both preview and generate require exactly one attachment_id or reference_file. preview performs no external calls and returns the exact production prompt, material bindings and endpoint. generate enforces the configured native user confirmation before uploads or project creation; the model cannot approve it. generate is paid: use when the user requested generation, with an attachment_id from this conversation or an authorized reference_file. The backend creates a project automatically; canvas_uuid is optional. Repeated generate returns its saved receipt, never retries. resume recovers the same operation. Show exact review questions for needs_input; this tool never approves them. generated means assets exist, not final editing or quality approval. Return the actual projectUrl and output video links to the user. In canvas Agent mode the saved quality describes resolution goals only; Pavo chooses generation models and their parameters. Do not ask users to choose replacement models. Verify actual output dimensions before claiming HD. When the user requests subtitles, use action=subtitles: it reads exact saved narration and times and calls the independent local media-postprocess plugin. No image attachment or new Pavo generation is needed. If several videos exist, pass the user-selected video_url or show the returned selection. Present the resulting videoFile and subtitleFile; do not claim audio alignment was verified.',
+    description: 'Preview, generate, inspect or resume a saved marketing plan through Pavo canvas Agent. Both preview and generate require exactly one attachment_id or reference_file. preview performs no external calls and returns the exact production prompt, material bindings and endpoint. generate enforces the configured native user confirmation before uploads or project creation; the model cannot approve it. generate is paid: use when the user requested generation, with an attachment_id from this conversation or an authorized reference_file. The backend creates a project automatically; canvas_uuid is optional. Repeated generate returns its saved receipt, never retries. resume recovers the same operation. Show exact review questions for needs_input; this tool never approves them. generated means assets exist, not final editing or quality approval. Return the actual projectUrl and output video links to the user. In canvas Agent mode the saved quality includes resolution goals and a configured video model preference; Pavo checks capabilities and chooses actual models and parameters, reporting any departure from that preference. Do not ask users to choose replacement models. Verify actual output dimensions before claiming HD. When the user requests subtitles, use action=subtitles: it reads exact saved narration and times and calls the independent local media-postprocess plugin. No image attachment or new Pavo generation is needed. If several videos exist, pass the user-selected video_url or show the returned selection. Present the resulting videoFile and subtitleFile; do not claim audio alignment was verified.',
     parameters: {
       action: { type: 'string', enum: ['preview', 'generate', 'status', 'resume', 'subtitles'], required: true },
       plan_id: { type: 'string', required: true, description: 'Plan id returned by marketing_plan in this conversation.' },

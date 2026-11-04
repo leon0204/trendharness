@@ -2447,9 +2447,11 @@ export interface LspLocalServerConfig {
 
 ```ts config-catalog
 /** Deployment settings; provider authentication stays in Pavo CLI's credential store. */
-export interface Config extends Omit<PlanLimits, 'quality'> {
+export interface Config extends Omit<PlanLimits, 'quality' | 'defaultDurationSeconds'> {
   /** Live defaults captured by each newly saved plan. */
   quality: Volatile<ExplicitQuality>
+  /** Final-duration default exposed to planning and the settings summary. */
+  defaultDurationSeconds: Volatile<number>
   /** CLI executable, endpoint identity and bounded subprocess settings. */
   pavo: PavoConfig
   /** Require a native user review before any new external generation. */
@@ -2464,6 +2466,10 @@ export interface Config extends Omit<PlanLimits, 'quality'> {
 export interface PlanLimits {
   /** Default quality captured when a brief omits an explicit user override. */
   quality: ExplicitQuality
+  /** Optional maximum quality for new plans and dispatch. */
+  resolutionCeiling?: 'hd' | 'fhd' | 'uhd'
+  /** Optional maximum finished-video duration. */
+  maxDurationSeconds?: number
   /** Total plan duration when the brief omits it. */
   defaultDurationSeconds: number
   /** Minimum duration of an edited shot. */
@@ -2474,34 +2480,11 @@ export interface PlanLimits {
   maxSpeechCharsPerSecond: number
 }
 
-/** Deployment defaults retained for explicit generation modes. */
+/** Deployment defaults, including the video preference forwarded to canvas Agent. */
 export type ExplicitQuality = z.infer<typeof explicitQualitySchema>
 
-/** All deployment values needed to recover the same provider operation. */
-export interface PavoConfig {
-  /** Pavo executable name or absolute process-world path. */
-  executable: string
-  /** Absolute working directory in the subprocess execution world. */
-  cwd: string
-  /** Optional isolated CLI credential and operation store; omission uses the CLI default. */
-  home?: string
-  /** CLI credential environment, never switched automatically. */
-  environment: 'test' | 'testcn' | 'dev'
-  /** API base URL matching the CLI login. */
-  apiUrl: string
-  /** Web origin matching the CLI login. */
-  webUrl: string
-  /** Verified project-page origin; omitted preserves CLI links. Does not change authentication or recovery identity. */
-  projectWebUrl?: string
-  /** Maximum remote wait per submit or resume command. */
-  waitSeconds: number
-  /** Local process deadline, greater than the remote wait. */
-  timeoutMs: number
-  /** Grace period for local subprocess termination. */
-  graceMs: number
-  /** Maximum captured bytes for each CLI output stream. */
-  maxOutputBytes: number
-}
+/** Shared CLI settings retained in the marketing configuration. */
+export type PavoConfig = import('@deepseek-ai/dsh-media-pavo').PavoConfig
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-marketing -->
 
@@ -2583,19 +2566,74 @@ export interface ReconnectConfig {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-mcp-client -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-media-pavo -->
+<a id="deepseek-aidsh-media-pavo"></a>
+
+## `@deepseek-ai/dsh-media-pavo`
+
+- `inject`: `subprocess` · `fs`
+- `source`: [`packages/workflow/media-pavo/src/index.ts:28`](../packages/workflow/media-pavo/src/index.ts)
+
+```ts config-catalog
+/** Deployment values are explicit; credentials remain in the CLI store. */
+export interface Config extends PavoConfig {}
+
+/** All deployment values needed to recover the same provider operation. */
+export interface PavoConfig {
+  /** Pavo executable name or absolute process-world path. */
+  executable: string
+  /** Absolute working directory in the subprocess execution world. */
+  cwd: string
+  /** Optional isolated CLI credential and operation store; omission uses the CLI default. */
+  home?: string
+  /** CLI credential environment, never switched automatically. */
+  environment: 'test' | 'testcn' | 'dev'
+  /** API base URL matching the CLI login. */
+  apiUrl: string
+  /** Web origin matching the CLI login. */
+  webUrl: string
+  /** Verified project-page origin; omitted preserves CLI links. Does not change authentication or recovery identity. */
+  projectWebUrl?: string
+  /** Maximum remote wait per submit or resume command. */
+  waitSeconds: number
+  /** Local process deadline, greater than the remote wait. */
+  timeoutMs: number
+  /** Grace period for local subprocess termination. */
+  graceMs: number
+  /** Maximum captured bytes for each CLI output stream. */
+  maxOutputBytes: number
+  /** Maximum image attachments transferred per operation; omitted legacy configurations use ten.
+   * This is a transfer budget, not a model capability claim.
+   */
+  maxReferenceImages?: number
+  /** Source-image transfer policy; null or omission disables remote image downloads. */
+  referenceDownload?: {
+    /** Exact HTTPS source hostnames; redirects are not followed. */
+    allowedHosts: string[]
+    /** Maximum bytes per downloaded image, enforced while reading. */
+    maxBytes: number
+    /** Total connection and body-read deadline per image in milliseconds. */
+    timeoutMs: number
+  } | null
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-media-pavo -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-media-postprocess -->
 <a id="deepseek-aidsh-media-postprocess"></a>
 
 ## `@deepseek-ai/dsh-media-postprocess`
 
 - `inject`: `tools` · `fs` · `subprocess` · `workingDirectory`
-- `source`: [`packages/workflow/media-postprocess/src/runtime.ts:15`](../packages/workflow/media-postprocess/src/runtime.ts)
+- `source`: [`packages/workflow/media-postprocess/src/runtime.ts:18`](../packages/workflow/media-postprocess/src/runtime.ts)
 
 ```ts config-catalog
 /** Deployment-owned limits and executable paths; no provider account is required. */
 export interface MediaPostprocessConfig extends SubtitleStyle {
   /** Absolute host directory holding conversation-owned outputs. */
   outputRoot: string
+  /** Optional durable music library and import limits. */
+  music?: MusicConfig | null
   /** FFmpeg executable name or absolute path; requires libass and libx264. */
   ffmpeg: string
   /** ffprobe executable name or absolute path for media inspection. */
@@ -2631,6 +2669,20 @@ export interface SubtitleStyle {
   /** Maximum visual lines per caption page. */
   maxLines: number
 }
+
+/** Operator-owned audio import and mixing limits. */
+export interface MusicConfig {
+  /** Maximum uploaded bytes per source audio file. */
+  maxBytes: number
+  /** Maximum retained tracks in this installation. */
+  maxTracks: number
+  /** Maximum duration of an imported audio file in seconds. */
+  maxDurationSeconds: number
+  /** Initial level for workflows without a saved choice, from -40 to -6 dB. */
+  defaultGainDb: number
+  /** Fade duration at each end, capped at half the finished video duration. */
+  fadeSeconds: number
+}
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-media-postprocess -->
 
@@ -2650,6 +2702,214 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-message-feedback -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-news-collector -->
+<a id="deepseek-aidsh-news-collector"></a>
+
+## `@deepseek-ai/dsh-news-collector`
+
+- `inject`: `storageDomain` · `web` · `tools`
+- `refs`: [`Branded`](../packages/util/brand/src/index.ts)
+- `source`: [`packages/workflow/news-collector/src/index.ts:20`](../packages/workflow/news-collector/src/index.ts)
+
+```ts config-catalog
+/** Deployment-owned collection budgets and first-run defaults; saved browser settings take precedence. */
+export interface Config extends NewsLimits {
+  /** First-run source definitions; saved browser settings take precedence. */
+  sources: (Omit<NewsSource, 'id' | 'speaker'> & {
+    /** Stable source identity, unique within the source list. */
+    id: string
+    /** Person whose own posts this source publishes; absent for reporting sources. */
+    speaker?: string
+  })[]
+  /** Enable interval collection on first run. */
+  autoRefresh: boolean
+  /** Initial collection interval in minutes. */
+  intervalMinutes: number
+  /** Maximum idle interval before refreshing subscribed date filters. */
+  watchIntervalSeconds: number
+  /** Explicit harness home for saved images; omitted follows `DSH_HOME`, then `~/.dsh`. */
+  dshHome?: string
+}
+
+/** Deployment budgets independent of user-editable source settings. */
+export interface NewsLimits extends SourceLimits {
+  /** IANA timezone for calendar-day filters. */
+  timeZone: string
+  /** Maximum retained articles, pruned by last seen time. */
+  maxArticles: number
+  /** Per-source deadline for its requests, author lookups and parsing, in milliseconds. */
+  fetchTimeoutMs: number
+  /** Maximum accepted complete response size in bytes. */
+  maxFeedBytes: number
+  /** Freshness window for prepared detail text and image addresses. */
+  materialsCacheMinutes: number
+  /** Maximum original article images retained in one preparation. */
+  maxArticleImages: number
+  /** Largest saved image file in bytes. */
+  maxImageBytes: number
+  /** Articles saved after each collection, newest first; the rest wait for later passes. 0 saves images only when opened. */
+  maxArchivedArticles: number
+}
+
+/** One operator-configured news source. */
+export interface NewsSource {
+  /** Stable configured source identity. */
+  id: NewsSourceId
+  /** Response format of this source. */
+  kind: NewsSourceKind
+  /** Human-readable source label. */
+  name: string
+  /** Public HTTPS address without credentials. */
+  url: string
+  /** Person whose own posts this source publishes; absent for reporting sources. */
+  speaker?: string | undefined
+  /** Operator-owned topic label. */
+  category: string
+  /** Whether manual and scheduled collection includes this source. */
+  enabled: boolean
+}
+
+/** Collection budgets shared by every source decoder. */
+export interface SourceLimits extends ArticleTextLimits {
+  /** Days of recent posts requested from an XTracker source. */
+  postLookbackDays: number
+  /** Maximum unconfirmed post authors looked up per source per collection. */
+  maxAuthorChecks: number
+}
+
+/** Stable identity of a configured source. */
+export type NewsSourceId = Branded<'NewsSourceId'>
+
+/** Response decoder selected for one source. */
+export type NewsSourceKind = 'feed' | 'factbase' | 'xtracker' | 'wallstreetcn'
+
+/** Per-source entry and per-article text budgets. */
+export interface ArticleTextLimits {
+  /** Maximum entries examined per source per collection. */
+  maxItemsPerFeed: number
+  /** Maximum retained text characters per article. */
+  maxContentChars: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-news-collector -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-news-drama -->
+<a id="deepseek-aidsh-news-drama"></a>
+
+## `@deepseek-ai/dsh-news-drama`
+
+- `inject`: `tools` · `agents` · `systemPrompt` · `storageDomain` · `userQuestions` · `pavoMedia`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/workflow/news-drama/src/index.ts:20`](../packages/workflow/news-drama/src/index.ts)
+
+```ts config-catalog
+/** Explicit editorial choices and generation policy for new Agents. */
+export interface Config {
+  /** Original cast, editorial defaults and production targets captured into each saved episode. */
+  series: DramaSeries
+  /** Live review policy for new generation; open reviews still require an answer. */
+  requireConfirmation: Volatile<boolean>
+  /** Tools available to new top-level short-drama Agents. */
+  allowedTools: string[]
+}
+
+/** Captured recurring cast and production settings, including operator-owned reference files. */
+export interface DramaSeries {
+  /** Recurring programme name. */
+  title: string
+  /** Intended audience. */
+  audience: string
+  /** Reason viewers may return for another episode. */
+  promise: string
+  /** Character A followed by B; reference files are absolute paths in the provider's execution world. */
+  cast: {
+    /** Stable script speaker, A or B. */
+    id: 'A' | 'B'
+    /** Established character name. */
+    name: string
+    /** Appearance retained across episodes. */
+    appearance: string
+    /** Character behaviour for dialogue and actions. */
+    personality: string
+    /** Recurring voice direction. */
+    voice: string
+    /** Authorized reference image path; operators retain the original bytes. */
+    referenceFile?: string
+  }[]
+  /** Require both character images before generation; omission permits text-only casts. */
+  requireReferenceImages?: boolean
+  /** Target used when the user leaves duration unspecified. */
+  defaultDurationSeconds: number
+  /** Minimum episode duration. */
+  minDurationSeconds: number
+  /** Maximum episode duration. */
+  maxDurationSeconds: number
+  /** Longest individual shot. */
+  maxShotSeconds: number
+  /** Maximum non-whitespace dialogue characters per second. */
+  maxSpeechCharsPerSecond: number
+  /** Preferred model, subject to provider capability validation. */
+  videoModelPreference: string
+  /** Requested video quality, distinct from verified output dimensions. */
+  videoResolution: 'hd' | 'fhd' | 'uhd'
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-news-drama -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-news-video -->
+<a id="deepseek-aidsh-news-video"></a>
+
+## `@deepseek-ai/dsh-news-video`
+
+- `inject`: `tools` · `agents` · `systemPrompt` · `storageDomain` · `userQuestions` · `pavoMedia` · `web`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`) · `z` (`zod`)
+- `source`: [`packages/workflow/news-video/src/index.ts:25`](../packages/workflow/news-video/src/index.ts)
+
+```ts config-catalog
+/** Explicit production targets, review policy and image discovery budgets. */
+export interface Config {
+  /** When supplied, generation and resume wait for output and inspect it before delivery; omission keeps receipt-only behavior. */
+  completion?: CompletionConfig
+  /** Editorial duration and output targets captured with each saved plan. */
+  settings: Omit<NewsVideoSettings, 'sceneCount' | 'requireCover'> & {
+    /** Required number of scenes; omission retains the legacy variable scene count. */
+    sceneCount?: number
+    /** Require a cover and scene visuals; presenter selection is independent. */
+    requireCover?: boolean
+  }
+  /** Live review policy for generation and explicit retries; open reviews still require an answer. */
+  requireConfirmation: Volatile<boolean>
+  /** Tools available to new top-level news editing Agents. */
+  allowedTools: string[]
+  /** Maximum supplied and discovered source pages per image lookup, and separately the maximum retained articles. */
+  maxImagePages: number
+  /** Maximum image candidates retained from each fetched page. */
+  maxImagesPerPage: number
+  /** Deadline for each search or source-page retrieval. */
+  imageFetchTimeoutMs: number
+}
+
+/** Bounded recovery policy for one already-submitted news video operation. */
+export interface CompletionConfig {
+  /** Total remote recovery budget after the initial submit; never resubmits generation. */
+  waitTimeoutMs: number
+  /** Delay between provider recovery requests. */
+  pollIntervalMs: number
+  /** Maximum returned video candidates inspected per operation. */
+  maxVideos: number
+  /** Number of evenly spaced video frames read by the configured vision model. */
+  frameCount: number
+  /** Maximum frame width in pixels, without upscaling. */
+  frameMaxWidth: number
+  /** Allowed difference from the planned video duration. */
+  durationToleranceSeconds: number
+}
+
+/** News-specific defaults, independent of any recurring drama cast. */
+export type NewsVideoSettings = z.infer<typeof settingsSchema>
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-news-video -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-office-to-pdf -->
 <a id="deepseek-aidsh-office-to-pdf"></a>
@@ -2946,6 +3206,36 @@ export type LaunchConfig = {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-ptc-runtime-node -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-publishing -->
+<a id="deepseek-aidsh-publishing"></a>
+
+## `@deepseek-ai/dsh-publishing`
+
+- `inject`: `tools` · `systemPrompt`
+- `source`: [`packages/workflow/publishing/src/index.ts:21`](../packages/workflow/publishing/src/index.ts)
+
+```ts config-catalog
+/** Local Chromium paths and explicit automation budgets. */
+export interface Config extends BrowserConfig {}
+
+/** Deployment paths and bounded waits; no default Chrome channel or personal profile. */
+export interface BrowserConfig {
+  /** Dedicated local directory holding browser state, screenshots and drafts. */
+  stateRoot: string
+  /** Absolute path to Playwright's bundled Chromium executable. */
+  executablePath: string
+  /** Maximum time for Chromium to expose its loopback debugging endpoint. */
+  launchTimeoutMs: number
+  /** Maximum time for a single page phase. */
+  stepTimeoutMs: number
+  /** Maximum time for upload completion. */
+  uploadTimeoutMs: number
+  /** Interval between read-only page checks. */
+  pollIntervalMs: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-publishing -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-pwsh-local -->
 <a id="deepseek-aidsh-pwsh-local"></a>
@@ -5043,6 +5333,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-layout` | — | [`packages/client/ui-layout/src/index.ts`](../packages/client/ui-layout/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-message-feedback` | — | [`packages/client/ui-message-feedback/src/index.ts`](../packages/client/ui-message-feedback/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-model-selection` | — | [`packages/client/ui-model-selection/src/index.ts`](../packages/client/ui-model-selection/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-news` | — | [`packages/client/ui-news/src/index.ts`](../packages/client/ui-news/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-open-in-app` | — | [`packages/client/ui-open-in-app/src/index.ts`](../packages/client/ui-open-in-app/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-permission-presets` | — | [`packages/client/ui-permission-presets/src/index.ts`](../packages/client/ui-permission-presets/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-plan` | — | [`packages/client/ui-plan/src/index.ts`](../packages/client/ui-plan/src/index.ts) |

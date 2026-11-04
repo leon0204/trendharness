@@ -308,7 +308,15 @@ flowchart LR
   pkg_workflow["workflow"]
   svc_workflowEngine["ctx.workflowEngine<br/>Workflow script engine"]
   pkg_tool_workflow["tool-workflow"]
+  pkg_news_collector["news-collector"]
+  svc_news["ctx.news<br/>Retained news library"]
+  pkg_client_ui_news["client-ui-news"]
+  pkg_news_video["news-video"]
+  pkg_media_pavo["media-pavo"]
+  svc_pavoMedia["ctx.pavoMedia<br/>Pavo canvas media transport"]
+  pkg_news_drama["news-drama"]
   pkg_media_postprocess["media-postprocess"]
+  svc_mediaMusic["ctx.mediaMusic<br/>Retained music library"]
   svc_mediaPostprocess["ctx.mediaPostprocess<br/>Local media postprocessing"]
   pkg_marketing["marketing"]
   pkg_webhook["webhook"]
@@ -412,8 +420,11 @@ flowchart LR
   pkg_lsp_stdio --> svc_lsp
   pkg_mcp_client --> svc_mcpResources
   pkg_mcp_resources --> svc_mcpResources
+  pkg_media_pavo --> svc_pavoMedia
+  pkg_media_postprocess --> svc_mediaMusic
   pkg_media_postprocess --> svc_mediaPostprocess
   pkg_message_feedback --> svc_messageFeedback
+  pkg_news_collector --> svc_news
   pkg_office_to_pdf --> svc_officeToPdf
   pkg_otel --> svc_otel
   pkg_permission_presets --> svc_permissionPresets
@@ -548,10 +559,18 @@ flowchart LR
   svc_llm --> pkg_compaction_basic
   svc_lsp --> pkg_tool_lsp
   svc_mcpResources --> pkg_mcp_resources
+  svc_mediaMusic --> pkg_client_ui_news
+  svc_mediaMusic --> pkg_news_video
   svc_mediaPostprocess --> pkg_marketing
+  svc_mediaPostprocess --> pkg_news_drama
+  svc_mediaPostprocess --> pkg_news_video
+  svc_news --> pkg_client_ui_news
+  svc_news --> pkg_news_video
   svc_officeToPdf --> pkg_client_ui_sidebar_documentpreview
   svc_otel --> pkg_host_product_telemetry_otel
   svc_otel --> pkg_session_telemetry_otel
+  svc_pavoMedia --> pkg_news_drama
+  svc_pavoMedia --> pkg_news_video
   svc_pluginManager --> pkg_plugin_manager
   svc_pluginManager --> pkg_ui_settings_plugin_inventory
   svc_pluginMarket --> pkg_client_ui_plugin_market
@@ -766,7 +785,10 @@ flowchart LR
 | `ctx.webApp` | `core` | [`web-app`](../packages/bundle/web-app) | - | [`harness-dev-context`](../packages/context/harness-dev-context) | - | The web-runtime row advertises one URL for its Web GUI: the configured publicUrl, otherwise the listener origin; DSH_WEB_URL, the startup URL, and harness-dev-context read the same value. |
 | `ctx.clientModules` | `core` | [`client-modules`](../packages/client/modules) | - | [`client-hmr`](../packages/client/hmr) | - | Composes the __DSH_BOOT__ entry graph from an incremental dsh.client scan, serves plugin bundles, and notifies rebuilt/graph-changed subscribers. |
 | `ctx.workflowEngine` | `seam` | [`workflow`](../packages/workflow/workflow) | [`workflow-ptc`](../packages/workflow/workflow-ptc) | [`tool-workflow`](../packages/workflow/tool-workflow), [`tool-ralph`](../packages/experimental/tool-ralph) | - | One engine per context, as in bash, with no named-provider registry; the general workflow and fixed Ralph consumers start runs whose agent() calls fan out through ctx.subagents. |
-| `ctx.mediaPostprocess` | `core` | [`media-postprocess`](../packages/workflow/media-postprocess) | - | [`marketing`](../packages/workflow/marketing) | - | Burns supplied caption timelines into new videos through local FFmpeg; business plugins reuse the service without submitting provider generation. |
+| `ctx.news` | `service` | [`news-collector`](../packages/workflow/news-collector) | - | [`client-ui-news`](../packages/client/ui-news), [`news-video`](../packages/workflow/news-video) | - | Collects configured feeds, retains source-attributed articles and serves the browser and logged news tools without model calls. |
+| `ctx.pavoMedia` | `core` | [`media-pavo`](../packages/workflow/media-pavo) | - | [`news-drama`](../packages/workflow/news-drama), [`news-video`](../packages/workflow/news-video) | - | Submits and recovers canvas operations; workflow consumers own consent and durable reservations. Marketing also reuses the transport class with its existing deployment config. |
+| `ctx.mediaMusic` | `service` | [`media-postprocess`](../packages/workflow/media-postprocess) | - | [`client-ui-news`](../packages/client/ui-news), [`news-video`](../packages/workflow/news-video) | - | Stores imported audio and per-workflow defaults; saved plans capture a choice for local mixing without provider generation. |
+| `ctx.mediaPostprocess` | `core` | [`media-postprocess`](../packages/workflow/media-postprocess) | - | [`marketing`](../packages/workflow/marketing), [`news-drama`](../packages/workflow/news-drama), [`news-video`](../packages/workflow/news-video) | - | Burns supplied caption timelines into new videos through local FFmpeg; business plugins reuse the service without submitting provider generation. |
 | `ctx.webhookRuntime` | `core` | [`webhook`](../packages/experimental/webhook) | - | [`webhook-github`](../packages/experimental/webhook-github) | - | Provider adapters dispatch authenticated deliveries; trusted plugins register independent process-local rules, and the runtime turns non-null results into ordinary Workspace-backed Sessions without delivery or completion state. |
 | `ctx.lsp` | `seam` | [`lsp`](../packages/lsp/lsp) | [`lsp-stdio`](../packages/lsp/lsp-stdio) | [`tool-lsp`](../packages/lsp/tool-lsp) | - | Provider registration and selection plus normalized query execution over exactly four operations; the seam offers no protocol escape hatch, so a backend translates into the normalized request and result. |
 | `ctx.dynamicCordisRunner` | `core` | [`cordis-host-runner`](../packages/extensions/cordis-host-runner) | - | [`tool-cordis`](../packages/extensions/tool-cordis) | - | Owns the in-memory definition registry, the vm sandbox for host halves, and the request-run round trip; browser pages reach the same service over the wire through its remote namespace. |

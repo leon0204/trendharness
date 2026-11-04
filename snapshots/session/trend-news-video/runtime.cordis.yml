@@ -1,0 +1,94 @@
+[
+  {
+    "insert": [
+      {
+        "id": "news-collector",
+        "name": "@deepseek-ai/dsh-news-collector",
+        "config": {
+          "sources": [],
+          "autoRefresh": false,
+          "intervalMinutes": 30,
+          "timeZone": "Asia/Shanghai",
+          "maxArticles": 100,
+          "maxItemsPerFeed": 10,
+          "maxContentChars": 1000,
+          "maxFeedBytes": 2000000,
+          "fetchTimeoutMs": 20000,
+          "watchIntervalSeconds": 30,
+          "postLookbackDays": 3,
+          "maxAuthorChecks": 30
+        }
+      },
+      {
+        "id": "media-postprocess",
+        "name": "@deepseek-ai/dsh-media-postprocess",
+        "config": {
+          "music": {
+            "maxBytes": 20971520,
+            "maxTracks": 50,
+            "maxDurationSeconds": 600,
+            "defaultGainDb": -18,
+            "fadeSeconds": 1
+          },
+          "outputRoot": "/tmp/trend-news-snapshot-media",
+          "ffmpeg": "ffmpeg",
+          "ffprobe": "ffprobe",
+          "allowedDownloadHosts": [
+            "example.com"
+          ],
+          "maxVideoBytes": 10000000,
+          "maxDurationSeconds": 30,
+          "timeoutMs": 30000,
+          "graceMs": 1000,
+          "maxOutputBytes": 1048576,
+          "fontName": "Arial",
+          "fontSizeRatio": 0.055,
+          "bottomMarginRatio": 0.16,
+          "maxCharsPerLine": 16,
+          "maxLines": 2,
+          "crf": 18,
+          "preset": "veryfast"
+        }
+      },
+      {
+        "id": "media-pavo",
+        "name": "@deepseek-ai/dsh-media-pavo",
+        "config": {
+          "executable": "pavo",
+          "cwd": "/tmp",
+          "environment": "test",
+          "apiUrl": "https://example.com/api",
+          "webUrl": "https://example.com",
+          "waitSeconds": 1,
+          "timeoutMs": 2000,
+          "graceMs": 100,
+          "maxOutputBytes": 1048576
+        }
+      },
+      {
+        "id": "news-video",
+        "name": "@deepseek-ai/dsh-news-video",
+        "config": {
+          "settings": {
+            "defaultDurationSeconds": 30,
+            "minDurationSeconds": 20,
+            "maxDurationSeconds": 60,
+            "maxSpeechCharsPerSecond": 5,
+            "videoResolution": "fhd"
+          },
+          "requireConfirmation": true,
+          "allowedTools": [
+            "news_video_catalog",
+            "news_video_images",
+            "news_video_plan",
+            "news_video_media",
+            "media_music"
+          ],
+          "maxImagePages": 4,
+          "maxImagesPerPage": 6,
+          "imageFetchTimeoutMs": 1000
+        }
+      }
+    ]
+  }
+]

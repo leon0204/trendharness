@@ -2104,6 +2104,37 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'mediaMusic',
+    summary: 'Imports are bounded and serialized; changing defaults never mutates saved plans.',
+    description: 'Imports are bounded and serialized; changing defaults never mutates saved plans.',
+    methods: [
+      {
+        signature: '@Remote async list(scope: string): Promise<MusicSnapshot>',
+        description: 'Read available tracks and the persistent default for a workflow.',
+        parameters: [{ name: 'scope', description: 'Workflow name, such as news.' }],
+        returns: 'Retained choices; an unconfigured workflow has no music.',
+      },
+      {
+        signature: '@Remote choose(scope: string, trackId: MusicTrackId | null, gainDb: number): Promise<MusicChoice>',
+        description: 'Save a workflow default after validating the selected imported track.',
+        parameters: [{ name: 'scope', description: 'Workflow name; selection only affects future plans.' }, { name: 'trackId', description: 'Library identity, or null to disable music.' }, { name: 'gainDb', description: 'Music level relative to normalized audio, from -40 to -6 dB.' }],
+        returns: 'Durable choice; failure leaves the previous default unchanged.',
+      },
+      {
+        signature: '@Remote importAudio(name: string, base64: string): Promise<MusicTrack>',
+        description: 'Import an uploaded audio file; decoding and probing precede library publication.',
+        parameters: [{ name: 'name', description: 'User-facing filename; never used as a filesystem path.' }, { name: 'base64', description: 'Exact file bytes encoded as base64, bounded before decoding.' }],
+        returns: 'Stable content identity; importing identical bytes does not duplicate a track.',
+      },
+      {
+        signature: '@Remote async preview(id: MusicTrackId): Promise<string>',
+        description: 'Return a normalized, bounded audio preview from the retained library.',
+        parameters: [{ name: 'id', description: 'Existing track identity.' }],
+        returns: 'M4A data URL suitable for an audio element; arbitrary host paths are not accepted.',
+      },
+    ],
+  },
+  {
     key: 'mediaPostprocess',
     summary: 'Shared rendering runtime used by independent media tools and business plugins.',
     description: 'Shared rendering runtime used by independent media tools and business plugins.',
@@ -2113,6 +2144,36 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Burn supplied captions into a new file; cancellation removes unpublished output and never changes the source.',
         parameters: [{ name: 'owner', description: 'Conversation owning the output directory.' }, { name: 'cwd', description: 'Authorized source-file working directory.' }, { name: 'request', description: 'Explicit video and planned caption timeline.' }, { name: 'signal', description: 'Cancellation of the entire local operation.' }],
         returns: 'Probed MP4, editable SRT/ASS and an execution manifest. No audio-sync claim is made.',
+      },
+      {
+        signature: 'inspect(owner: SessionId, cwd: string, source: SubtitleRequest[\'source\'], request: VideoInspectionRequest, signal: AbortSignal): Promise<VideoInspection>',
+        description: 'Decode an immutable copy and retain sampled frames for a separate visual review.',
+        parameters: [{ name: 'owner', description: 'Conversation owning the evidence.' }, { name: 'cwd', description: 'Authorized source-file directory.' }, { name: 'source', description: 'Exact returned video or authorized local file.' }, { name: 'request', description: 'Explicit frame sampling budget.' }, { name: 'signal', description: 'Cancels download, decoding and sampling.' }],
+        returns: 'Measured metadata, content hash and frame paths; no semantic or audio-sync verdict.',
+      },
+      {
+        signature: 'importMusic(name: string, bytes: Uint8Array, limits: MusicConfig, signal: AbortSignal): Promise<MusicTrack>',
+        description: 'Normalize and retain uploaded audio without trusting its filename or extension.',
+        parameters: [{ name: 'name', description: 'Display label only.' }, { name: 'bytes', description: 'Uploaded audio bytes.' }, { name: 'limits', description: 'Music library limits.' }, { name: 'signal', description: 'Import cancellation.' }],
+        returns: 'Content identity and measured duration after successful decoding.',
+      },
+      {
+        signature: 'musicPreview(id: MusicTrackId, maxBytes: number, signal: AbortSignal): Promise<string>',
+        description: 'Read an imported audio preview; IDs cannot address other files.',
+        parameters: [{ name: 'id', description: 'Validated library track identity.' }, { name: 'maxBytes', description: 'Maximum retained preview bytes.' }, { name: 'signal', description: 'Read cancellation.' }],
+        returns: 'Browser-playable normalized audio data URL.',
+      },
+      {
+        signature: 'musicFile(id: MusicTrackId, signal: AbortSignal): Promise<string>',
+        description: 'Resolve a retained music file for an external provider upload, without exposing arbitrary paths.',
+        parameters: [{ name: 'id', description: 'Frozen library identity from a saved plan.' }, { name: 'signal', description: 'Cancellation before dispatch.' }],
+        returns: 'Provider-compatible MP3 path in the subprocess filesystem; missing files reject before generation.',
+      },
+      {
+        signature: 'mixMusic(owner: SessionId, cwd: string, source: SubtitleRequest[\'source\'], choice: MusicChoice, signal: AbortSignal): Promise<MusicMixResult>',
+        description: 'Add selected music while copying video packets and retaining the original narration.',
+        parameters: [{ name: 'owner', description: 'Conversation owning the result.' }, { name: 'cwd', description: 'Authorized working directory for a local video input.' }, { name: 'source', description: 'Video without existing music; embedded music cannot be separated here.' }, { name: 'choice', description: 'Frozen library selection and mixing levels.' }, { name: 'signal', description: 'Cancellation covering download, mixing and verification.' }],
+        returns: 'New MP4 and manifest; the original video remains unchanged.',
       },
       {
         signature: 'async dispose(): Promise<void>',
@@ -2144,6 +2205,55 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Delete one item after checking its version; absence succeeds without an event.',
         parameters: [{ name: 'request', description: 'Session, message, and observed item version.' }],
         returns: 'the stable absent postcondition or an explicit failure.',
+      },
+    ],
+  },
+  {
+    key: 'news',
+    summary: 'One mounted news library; collection does not invoke a language or video model.',
+    description: 'One mounted news library; collection does not invoke a language or video model.',
+    methods: [
+      {
+        signature: '@Remote async list(query: NewsQuery): Promise<NewsSnapshot>',
+        description: 'Query retained news and source health without collecting again.',
+        parameters: [{ name: 'query', description: 'Date, source, category, text and paging filters.' }],
+        returns: 'One bounded page, including source and last-success information.',
+      },
+      {
+        signature: '@Remote async read(id: NewsArticleId): Promise<NewsArticle>',
+        description: 'Read the source-provided text saved for an article.',
+        parameters: [{ name: 'id', description: 'Article identity returned by list.' }],
+        returns: 'Retained content, which can be a feed excerpt rather than a complete report.',
+      },
+      {
+        signature: '@Remote async prepare(id: NewsArticleId): Promise<NewsPreparedArticle>',
+        description: 'Prepare original article text and images before opening a creation draft.',
+        parameters: [{ name: 'id', description: 'Article identity returned by list.' }],
+        returns: 'Cached materials with source dates, retrieval time and coverage warnings; concurrent callers share one fetch.',
+      },
+      {
+        signature: '@Remote async image(id: NewsArticleId, url: string): Promise<string>',
+        description: 'Read one image of an article from its local copy, saving it first when needed.',
+        parameters: [{ name: 'id', description: 'Article identity returned by list.' }, { name: 'url', description: 'Image address listed in the article\'s prepared materials; other addresses are refused.' }],
+        returns: 'Data URL for an image element.',
+      },
+      {
+        signature: '@Remote async refresh(): Promise<void>',
+        description: 'Start or join collection; disconnecting a caller does not cancel shared collection.',
+        parameters: [],
+        returns: 'Resolution when all enabled sources have settled; per-source failures are in list results.',
+      },
+      {
+        signature: '@Remote async save(settings: NewsSettings): Promise<void>',
+        description: 'Save source and scheduling edits with optimistic revision checking.',
+        parameters: [{ name: 'settings', description: 'Complete replacement using the originally loaded revision.' }],
+        returns: 'Resolution after durable save; rejected edits preserve the previous settings.',
+      },
+      {
+        signature: '@Remote({ mode: \'stream\' }) async *watch(query: NewsQuery, signal: AbortSignal): AsyncIterable<NewsSnapshot>',
+        description: 'Stream retained pages with coalesced invalidations and bounded idle refreshes.',
+        parameters: [{ name: 'query', description: 'Same page selection as list.' }, { name: 'signal', description: 'Cancels this subscriber only.' }],
+        returns: 'Current page first, then changes; listeners and timers are released on cancellation.',
       },
     ],
   },
@@ -2194,6 +2304,64 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Create an independent byte-bounded Session-log channel. Authorization and redaction precede reporting; the consumer owns shutdown and its outer deadline.',
         parameters: [{ name: 'options', description: 'transport, scope, resource, queue, and diagnostic settings selected by the consumer.' }],
         returns: 'the caller-owned channel, preserving complete accepted events within the request byte ceiling.',
+      },
+    ],
+  },
+  {
+    key: 'pavoMedia',
+    summary: 'Canvas operations; workflow consumers own consent, durable reservations and recovery.',
+    description: 'Canvas operations; workflow consumers own consent, durable reservations and recovery.',
+    methods: [
+      {
+        signature: 'readonly identity: string',
+        description: 'Environment and login endpoints used to bind recovery.',
+        parameters: [],
+      },
+      {
+        signature: 'readonly destination: Pick<PavoConfig, \'environment\' | \'apiUrl\' | \'webUrl\'>',
+        description: 'Destination shown before submission, without credential paths.',
+        parameters: [],
+      },
+      {
+        signature: 'readonly modelSelection: \'agent\'',
+        description: 'Model selection is an execution-mode capability, not a model-controlled preference.',
+        parameters: [],
+      },
+      {
+        signature: 'createCanvas(title: string, signal: AbortSignal): Promise<{ canvasId: MediaCanvasId; projectUrl?: string }>',
+        description: 'Create a dedicated canvas without starting paid media generation.',
+        parameters: [{ name: 'title', description: 'Human-readable project title.' }, { name: 'signal', description: 'Cancellation of the creation request.' }],
+        returns: 'The actual created canvas and optional project link.',
+      },
+      {
+        signature: 'preflight(signal: AbortSignal): Promise<string>',
+        description: 'Validate executable and live account before reserving a paid submission.',
+        parameters: [{ name: 'signal', description: 'Cancellation of preflight.' }],
+        returns: 'The live provider account identifier, never credentials.',
+      },
+      {
+        signature: 'submit(input: MediaSubmission, signal: AbortSignal): Promise<MediaReceipt>',
+        description: 'Submit exactly once; an uncertain response must be recovered, never resubmitted.',
+        parameters: [{ name: 'input', description: 'Persisted operation identity and resolved production prompt.' }, { name: 'signal', description: 'Cancellation of waiting; it does not cancel the remote operation.' }],
+        returns: 'Provider receipt or a failure whose outcome may be unknown.',
+      },
+      {
+        signature: 'reply(input: MediaReply, signal: AbortSignal): Promise<MediaReceipt>',
+        description: 'Answer the current review once; callers persist the resolved reply before dispatch.',
+        parameters: [{ name: 'input', description: 'Explicit user choices and the CLI-derived reply operation identity.' }, { name: 'signal', description: 'Cancellation of waiting, not remote execution.' }],
+        returns: 'Reply receipt; uncertain outcomes must use resume with input.operationId.',
+      },
+      {
+        signature: 'continue(input: MediaContinuation, signal: AbortSignal): Promise<MediaReceipt>',
+        description: 'Start one explicitly requested follow-up in the same conversation after a terminal receipt.',
+        parameters: [{ name: 'input', description: 'Reserved operation and continuation instruction, persisted before dispatch.' }, { name: 'signal', description: 'Cancellation of waiting, not remote work.' }],
+        returns: 'New turn receipt; recover an uncertain outcome with its reserved operation ID.',
+      },
+      {
+        signature: 'resume(operationId: MediaOperationId, signal: AbortSignal): Promise<MediaReceipt>',
+        description: 'Recover the existing operation without creating another generation.',
+        parameters: [{ name: 'operationId', description: 'Persisted provider operation identifier.' }, { name: 'signal', description: 'Cancellation of this bounded wait.' }],
+        returns: 'Latest provider receipt.',
       },
     ],
   },
@@ -5143,6 +5311,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'options', description: 'the full request. A LOOP-built request carries the process-local {@link markAgentLoopRequest} identity and arrives deep-frozen (mutation throws): its content is a pure function of the session log (the reconstructability Agent Note), so listeners read it, never rewrite it. Hand-built calls do not carry that marker; callers own their request inputs and must keep them unchanged until the stream settles.' }],
   },
   {
+    name: 'news/changed',
+    mode: 'emit',
+    signature: '\'news/changed\'(): void',
+    summary: 'News records or collection state changed.',
+    description: 'News records or collection state changed.',
+    parameters: [],
+  },
+  {
     name: 'permission-presets/catalog-changed',
     mode: 'emit',
     signature: '\'permission-presets/catalog-changed\'(): void',
@@ -7183,6 +7359,18 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type McpResourceRequest = {\n    method: \'resources/list\' | \'resources/templates/list\';\n    cursor?: string;\n} | {\n    method: \'resources/read\';\n    uri: string;\n};',
   },
   {
+    name: 'MediaContinuation',
+    declaration: 'export interface MediaContinuation {\n    operationId: MediaOperationId;\n    conversationId: MediaConversationId;\n    prompt: string;\n}',
+  },
+  {
+    name: 'MediaConversationId',
+    declaration: 'export type MediaConversationId = Branded<\'PavoMediaConversationId\'>;',
+  },
+  {
+    name: 'MediaReply',
+    declaration: 'export type MediaReply = z.infer<typeof mediaReplySchema>;',
+  },
+  {
     name: 'Mergeability',
     declaration: 'export type Mergeability = \'mergeable\' | \'conflicting\' | \'unknown\';',
   },
@@ -7351,8 +7539,84 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type ModTier = \'prepend\' | \'user\' | \'append\' | \'builtin\' | \'core\';',
   },
   {
+    name: 'MusicChoice',
+    declaration: 'export interface MusicChoice {\n    track: MusicTrack | null;\n    gainDb: number;\n    fadeSeconds: number;\n}',
+  },
+  {
+    name: 'MusicConfig',
+    declaration: 'export interface MusicConfig {\n    maxBytes: number;\n    maxTracks: number;\n    maxDurationSeconds: number;\n    defaultGainDb: number;\n    fadeSeconds: number;\n}',
+  },
+  {
+    name: 'MusicMixResult',
+    declaration: 'export interface MusicMixResult {\n    state: \'completed\';\n    videoFile: string;\n    manifestFile: string;\n    width: number;\n    height: number;\n    durationSeconds: number;\n    hasAudio: boolean;\n    music: MusicChoice;\n    originalAudioRetained: boolean;\n    videoReencoded: false;\n}',
+  },
+  {
+    name: 'MusicSnapshot',
+    declaration: 'export interface MusicSnapshot {\n    tracks: MusicTrack[];\n    selection: MusicChoice;\n    maxBytes: number;\n}',
+  },
+  {
+    name: 'MusicTrack',
+    declaration: 'export interface MusicTrack {\n    id: MusicTrackId;\n    name: string;\n    durationSeconds: number;\n}',
+  },
+  {
+    name: 'MusicTrackId',
+    declaration: 'export type MusicTrackId = Branded<\'MusicTrackId\'>;',
+  },
+  {
     name: 'NativeFileApplication',
     declaration: 'export interface NativeFileApplication {\n    readonly id: string;\n    readonly name: string;\n    readonly default: boolean;\n    readonly icon: string | null;\n}',
+  },
+  {
+    name: 'NewsArticle',
+    declaration: 'export interface NewsArticle {\n    id: NewsArticleId;\n    sourceId: NewsSourceId;\n    sourceName: string;\n    category: string;\n    title: string;\n    url: string;\n    summary: string;\n    content: string;\n    imageUrl?: string | undefined;\n    speaker?: string | undefined;\n    publishedAt: string | null;\n    firstCollectedAt: string;\n    lastSeenAt: string;\n    contentTruncated: boolean;\n}',
+  },
+  {
+    name: 'NewsArticleId',
+    declaration: 'export type NewsArticleId = Branded<\'NewsArticleId\'>;',
+  },
+  {
+    name: 'NewsArticleImage',
+    declaration: 'export interface NewsArticleImage {\n    url: string;\n    sourceUrl: string;\n    title: string;\n    alt: string;\n    line: number;\n}',
+  },
+  {
+    name: 'NewsArticleMaterials',
+    declaration: 'export interface NewsArticleMaterials {\n    articleId: NewsArticleId;\n    sourceUrl: string;\n    fetchedAt: string;\n    content: string;\n    images: NewsArticleImage[];\n    warnings: (\'NO_IMAGES\' | \'CONTENT_TRUNCATED\' | \'IMAGES_TRUNCATED\' | \'RETAINED_POST\')[];\n}',
+  },
+  {
+    name: 'NewsArticleRow',
+    declaration: 'export type NewsArticleRow = Omit<NewsArticle, \'content\'>;',
+  },
+  {
+    name: 'NewsPreparedArticle',
+    declaration: 'export interface NewsPreparedArticle {\n    article: NewsArticle;\n    materials: NewsArticleMaterials;\n}',
+  },
+  {
+    name: 'NewsQuery',
+    declaration: 'export interface NewsQuery {\n    day: \'published-today\' | \'collected-today\' | \'all\';\n    sourceId: string;\n    category: string;\n    search: string;\n    offset: number;\n    limit: number;\n}',
+  },
+  {
+    name: 'NewsSettings',
+    declaration: 'export interface NewsSettings {\n    revision: number;\n    sources: NewsSource[];\n    autoRefresh: boolean;\n    intervalMinutes: number;\n}',
+  },
+  {
+    name: 'NewsSnapshot',
+    declaration: 'export interface NewsSnapshot {\n    today: string;\n    timeZone: string;\n    settings: NewsSettings;\n    sources: NewsSourceStatus[];\n    collecting: boolean;\n    failure: string | null;\n    lastAttemptAt: string | null;\n    totalStored: number;\n    totalMatching: number;\n    rows: NewsArticleRow[];\n    query: NewsQuery;\n}',
+  },
+  {
+    name: 'NewsSource',
+    declaration: 'export interface NewsSource {\n    id: NewsSourceId;\n    kind: NewsSourceKind;\n    name: string;\n    url: string;\n    speaker?: string | undefined;\n    category: string;\n    enabled: boolean;\n}',
+  },
+  {
+    name: 'NewsSourceId',
+    declaration: 'export type NewsSourceId = Branded<\'NewsSourceId\'>;',
+  },
+  {
+    name: 'NewsSourceKind',
+    declaration: 'export type NewsSourceKind = \'feed\' | \'factbase\' | \'xtracker\' | \'wallstreetcn\';',
+  },
+  {
+    name: 'NewsSourceStatus',
+    declaration: 'export interface NewsSourceStatus {\n    id: NewsSourceId;\n    attemptedAt: string;\n    lastSuccessAt: string | null;\n    state: \'succeeded\' | \'failed\';\n    added: number;\n    seen: number;\n    skipped: number;\n    errorCode: string | null;\n}',
   },
   {
     name: 'NpmFileSource',
@@ -9961,6 +10225,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'VerifiedWebhookDelivery',
     declaration: 'export interface VerifiedWebhookDelivery<K extends string = string> {\n    readonly kind: K;\n    readonly source: WebhookSourceId;\n    readonly deliveryId: WebhookDeliveryId;\n    readonly event: WebhookEventOf<K>;\n    readonly receivedAt: number;\n}',
+  },
+  {
+    name: 'VideoInspection',
+    declaration: 'export interface VideoInspection {\n    videoFile: string;\n    manifestFile: string;\n    sha256: string;\n    width: number;\n    height: number;\n    durationSeconds: number;\n    hasAudio: boolean;\n    decoded: true;\n    frames: {\n        seconds: number;\n        file: string;\n    }[];\n}',
+  },
+  {
+    name: 'VideoInspectionRequest',
+    declaration: 'export interface VideoInspectionRequest {\n    frameCount: number;\n    frameMaxWidth: number;\n}',
   },
   {
     name: 'VisionAttempt',

@@ -28,6 +28,11 @@ The workflow group lets an agent run orchestration scripts that delegate work to
 | [`workflow-ptc`](workflow-ptc/README.md) | Runs workflow scripts through the shared sandboxed PTC Node process runtime | registers on `ctx.workflowEngine` |
 | [`tool-workflow`](tool-workflow/README.md) | Gives the model the `workflow` tool for scripted multi-agent orchestration | registers on `ctx.tools` |
 | [`marketing`](marketing/README.md) | Plans promotional videos and dispatches external media generation | registers on `ctx.tools` |
+| [`news-collector`](news-collector/README.md) | Collects feeds into a durable source-attributed news library | `ctx.news` |
+| [`news-video`](news-video/README.md) | Plans news videos with source images and continuous narration | registers on `ctx.tools` |
+| [`publishing`](publishing/README.md) | Prepares Douyin copy and fills an unpublished browser form | registers on `ctx.tools` |
+| [`news-drama`](news-drama/README.md) | Plans recurring life-topic dramas and recovers their production | registers on `ctx.tools` |
+| [`media-pavo`](media-pavo/README.md) | Shares bounded canvas generation and recovery transport | `ctx.pavoMedia` |
 | [`media-postprocess`](media-postprocess/README.md) | Burns supplied captions into existing videos | `ctx.mediaPostprocess` |
 
 -----

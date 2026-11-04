@@ -1,0 +1,202 @@
+{
+  "initial": [
+    {
+      "name": "drama_catalog",
+      "description": "Read the recurring short-drama series, configured cast, audience and timing limits before writing. One topic is enough. Choose one strong everyday conflict and a complete payoff. News-inspired scripts require read source material; a fictional everyday theme does not require a news claim. No follower growth is guaranteed.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "drama_media",
+      "description": "Preview the exact saved short-drama production prompt, generate after the configured review, read status, or resume the original operation. Preview and status have no external calls. Never resubmit an uncertain job. Subtitles uses the saved dialogue timing on one returned video, without another generation; it does not verify speech alignment. Provider completion does not establish final assembly or publication quality.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "generate",
+              "status",
+              "resume",
+              "subtitles"
+            ]
+          },
+          "plan_id": {
+            "type": "string"
+          },
+          "video_url": {
+            "type": "string",
+            "description": "Exact returned video URL; required for subtitles when the job returned multiple videos."
+          }
+        },
+        "required": [
+          "action",
+          "plan_id"
+        ]
+      }
+    },
+    {
+      "name": "drama_plan",
+      "description": "Save one complete short-drama episode. Separate sourced news facts from invented dialogue. The backend validates references, story beats, duration and speaking speed. Returns the exact saved script, publishing draft; this does not generate or publish video. Revised content creates a new plan. Use the catalog duration when the user did not specify one.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "fiction",
+              "news-inspired"
+            ]
+          },
+          "topic": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "angle": {
+            "type": "string"
+          },
+          "audiencePayoff": {
+            "type": "string",
+            "description": "Specific amusement, recognition or insight offered by this episode."
+          },
+          "followReason": {
+            "type": "string",
+            "description": "Why viewers might return for these characters; not a guaranteed growth claim."
+          },
+          "caption": {
+            "type": "string"
+          },
+          "commentQuestion": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "description": "Empty for fiction. News sources must be read; include a short supporting excerpt and actual publication date.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "publishedDate": {
+                  "type": "string",
+                  "description": "Publication date in YYYY-MM-DD format."
+                },
+                "excerpt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "url",
+                "publishedDate",
+                "excerpt"
+              ]
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "sourceIndex": {
+                  "type": "number",
+                  "description": "Zero-based index in sources."
+                }
+              },
+              "required": [
+                "text",
+                "sourceIndex"
+              ]
+            }
+          },
+          "unknowns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shots": {
+            "type": "array",
+            "description": "4–12 shots in edit order; first hook, last payoff, including conflict and turn.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "beat": {
+                  "type": "string",
+                  "enum": [
+                    "hook",
+                    "conflict",
+                    "turn",
+                    "payoff"
+                  ]
+                },
+                "durationSeconds": {
+                  "type": "number"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "speaker": {
+                  "type": "string",
+                  "enum": [
+                    "A",
+                    "B",
+                    "none"
+                  ]
+                },
+                "dialogue": {
+                  "type": "string"
+                },
+                "factIndices": {
+                  "type": "array",
+                  "description": "Zero-based fact indices used in this shot; empty for fictional events.",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "beat",
+                "durationSeconds",
+                "action",
+                "speaker",
+                "dialogue",
+                "factIndices"
+              ]
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "topic",
+          "title",
+          "angle",
+          "audiencePayoff",
+          "followReason",
+          "caption",
+          "commentQuestion",
+          "sources",
+          "facts",
+          "unknowns",
+          "shots"
+        ]
+      }
+    }
+  ],
+  "changes": []
+}

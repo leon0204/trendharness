@@ -1,0 +1,15 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`keeps the en creation draft governed by the plugin review preference 1`] = `
+"Create a factual news video using the configured default duration (at most 30 seconds). Save the plan, then proceed to generation using the plugin’s configured confirmation policy. Read news_video_catalog and follow its director configuration: a connected conversational story, natural delivery, commentary and a clean ending. Use the configured presenter reference when available. Arrange all relevant article images with the news cover as readable cards, entrances, highlights and transitions; do not arbitrarily select only two. Inherit the saved BGM choice. Read news_read, then extract article images with news_video_images. Do not use web_fetch on image URLs. After generation, wait for the automatic inspection and return project/video links with its findings. Use continuous speech with subtitles. Preserve its source and actual publication date. Collection time is not the event date.
+Article ID: {id}
+Title: {title}
+Original: {url}"
+`;
+
+exports[`keeps the zh creation draft governed by the plugin review preference 1`] = `
+"请根据这条新闻制作新闻资讯视频。保存方案后继续生成，是否先确认计划按插件设置执行。使用配置的默认时长且最长30秒，按新闻插件配置的导演模板制作：完整口语叙事、承接与点评，人物和声音有自然反应；新闻封面与原文相关图片通过卡片飞入、重点强调和转场穿插在口播中。先读取 news_video_catalog，使用已配置的人物参考图；逐一编排原文中所有相关配图，不要只挑两张，保留自然收尾。沿用已选的默认BGM。先用 news_read 读取已保存的新闻，再用 news_video_images 提取原文配图；不要用 web_fetch 打开图片地址。生成后等待工具自动检查成片，最后给出项目和视频链接及检查结论。保留来源和实际发布日期，不把采集时间当作事件时间。
+新闻编号：{id}
+标题：{title}
+原文：{url}"
+`;

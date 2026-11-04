@@ -2452,6 +2452,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     declaredBy: 'an entry in \'root\' (client-ui-layout), so it exists while that entry is mounted',
     occupants: [
       'client-ui-conversation ConversationPanel key \'conversation\'',
+      'client-ui-news NewsPage',
       'client-ui-plugin-manager PluginManagerPage',
       'client-ui-schedule TaskManagerPage',
     ],
@@ -2851,6 +2852,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
       'client-ui-settings-subagent SubagentCard id \'subagent\'',
       'client-ui-settings-vision VisionCard id \'vision-models\'',
       'client-ui-settings-vision MarketingCard id \'marketing-generation\'',
+      'client-ui-settings-vision GenerationCard',
       'client-ui-settings-web-search WebSearchCard id \'web-search\'',
     ],
     replaceRisk: 'none',
@@ -4027,6 +4029,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'sidebar\' (client-ui-sidebar), so it exists while that entry is mounted',
     occupants: [
+      'client-ui-news NewsIcon',
       'client-ui-plugin-manager PluginsPanelIcon',
       'client-ui-schedule TaskManagerIcon',
     ],

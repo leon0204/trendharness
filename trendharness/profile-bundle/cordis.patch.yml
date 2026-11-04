@@ -1,5 +1,47 @@
 # Defaults precede the local profile user settings, so the configuration page can save overrides.
+- id: tool-web
+  disabled: false
+- id: web-fetch-http
+  config:
+    maxBodyChars: 2000000
 - insert:
+    - id: publishing
+      name: '@deepseek-ai/dsh-publishing'
+      config:
+        stateRoot: !!js process.cwd() + '/.local/douyin-publish'
+        executablePath: !!js process.env.TREND_PUBLISH_CHROMIUM || process.getBuiltinModule('node:os').homedir() + '/Library/Caches/ms-playwright/chromium-1223/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'
+        launchTimeoutMs: 20000
+        stepTimeoutMs: 15000
+        uploadTimeoutMs: 300000
+        pollIntervalMs: 500
+    - id: news-collector
+      name: '@deepseek-ai/dsh-news-collector'
+      config:
+        sources:
+          - { id: ithome, kind: feed, name: IT之家, url: 'https://www.ithome.com/rss/', category: 科技, enabled: true }
+          - { id: apple-cn, kind: feed, name: Apple 中国, url: 'https://www.apple.com.cn/newsroom/rss-feed.rss', category: 科技, enabled: true }
+          - { id: factbase-trump, kind: factbase, name: 特朗普 Truth Social, url: 'https://rollcall.com/wp-json/factbase/v1/twitter?platform=truth+social&sort=date&sort_order=desc&page=1', speaker: 特朗普, category: 人物发言, enabled: true }
+          - { id: trumpstruth, kind: feed, name: 特朗普 Truth Social 存档, url: 'https://www.trumpstruth.org/feed', speaker: 特朗普, category: 人物发言, enabled: false }
+          - { id: xtracker-musk, kind: xtracker, name: 马斯克 X, url: 'https://xtracker.polymarket.com/api/users/elonmusk/posts', speaker: 马斯克, category: 人物发言, enabled: true }
+          - { id: wallstreetcn-trump, kind: wallstreetcn, name: 华尔街见闻 · 特朗普, url: 'https://api-one-wscn.awtmt.com/apiv1/search/article?query=%E7%89%B9%E6%9C%97%E6%99%AE&limit=20&cursor=', category: 人物报道, enabled: true }
+          - { id: wallstreetcn-musk, kind: wallstreetcn, name: 华尔街见闻 · 马斯克, url: 'https://api-one-wscn.awtmt.com/apiv1/search/article?query=%E9%A9%AC%E6%96%AF%E5%85%8B&limit=20&cursor=', category: 人物报道, enabled: true }
+        autoRefresh: true
+        intervalMinutes: 30
+        timeZone: Asia/Shanghai
+        maxArticles: 3000
+        maxItemsPerFeed: 100
+        maxContentChars: 12000
+        fetchTimeoutMs: 20000
+        maxFeedBytes: 2000000
+        watchIntervalSeconds: 30
+        materialsCacheMinutes: 60
+        maxArticleImages: 48
+        maxImageBytes: 10485760
+        maxArchivedArticles: 50
+        postLookbackDays: 3
+        maxAuthorChecks: 30
+    - id: ui-news
+      name: '@deepseek-ai/dsh-client-ui-news'
     - id: llm-vision
       name: '@deepseek-ai/dsh-llm-vision'
       config:
@@ -21,7 +63,7 @@
         ffprobe: ffprobe
         allowedDownloadHosts: [cos-aigc-default-test.aisi-cloud.com]
         maxVideoBytes: 268435456
-        maxDurationSeconds: 600
+        maxDurationSeconds: 300
         timeoutMs: 180000
         graceMs: 1000
         maxOutputBytes: 1048576
@@ -32,17 +74,26 @@
         maxLines: 2
         crf: 18
         preset: medium
+        music:
+          maxBytes: 20971520
+          maxTracks: 50
+          maxDurationSeconds: 600
+          defaultGainDb: -18
+          fadeSeconds: 1
     - id: marketing
+      disabled: true
       name: '@deepseek-ai/dsh-marketing'
       config:
-        requireConfirmation: true
+        requireConfirmation: false
         quality:
-          videoModel: seedance-2-0
-          videoResolution: fhd
+          videoModel: seedance-2-0-mini
+          videoResolution: hd
           imageModel: nano2
           imageResolution: hd
-          exportResolution: fhd
-        defaultDurationSeconds: 30
+          exportResolution: hd
+        defaultDurationSeconds: 15
+        maxDurationSeconds: 30
+        resolutionCeiling: hd
         minShotSeconds: 2
         maxShotSeconds: 8
         maxSpeechCharsPerSecond: 5
@@ -60,3 +111,87 @@
           timeoutMs: 30000
           graceMs: 1000
           maxOutputBytes: 16777216
+    - id: media-pavo
+      name: '@deepseek-ai/dsh-media-pavo'
+      config:
+        executable: !!js process.cwd() + '/.local/bin/pavo'
+        cwd: !!js process.cwd()
+        home: !!js process.cwd() + '/.local/pavo-test-cn'
+        environment: testcn
+        apiUrl: https://api-pavo-test.pavo-ai.cn/api
+        webUrl: http://localhost:3002
+        projectWebUrl: https://app-test.pavo-ai.cn
+        waitSeconds: 20
+        timeoutMs: 30000
+        graceMs: 1000
+        maxOutputBytes: 16777216
+        maxReferenceImages: 40
+        referenceDownload:
+          allowedHosts: [www.apple.com.cn, www.apple.com, img.ithome.com]
+          maxBytes: 20971520
+          timeoutMs: 30000
+    - id: news-video
+      name: '@deepseek-ai/dsh-news-video'
+      config:
+        requireConfirmation: false
+        completion:
+          waitTimeoutMs: 900000
+          pollIntervalMs: 10000
+          maxVideos: 3
+          frameCount: 6
+          frameMaxWidth: 960
+          durationToleranceSeconds: 0.75
+        allowedTools: [news_refresh, news_list, news_read, news_video_catalog, news_video_images, news_video_plan, news_video_media, media_music, web_search, web_fetch, ask_user_question, present, publish_prepare, publish_fill]
+        maxImagePages: 4
+        maxImagesPerPage: 24
+        imageFetchTimeoutMs: 20000
+        settings:
+          defaultDurationSeconds: 15
+          minDurationSeconds: 10
+          maxDurationSeconds: 30
+          maxSpeechCharsPerSecond: 6
+          videoResolution: hd
+          videoModelPreference: seedance-2-0-mini
+          sceneCount: 3
+          requireCover: true
+          director:
+            presenterReferenceFile: !!js process.env.TREND_NEWS_PRESENTER || process.cwd() + '/.local/assets/news-presenter.jpg'
+            presenterDescription: 成年女生，黑色长发、黑框眼镜、白色高领上衣；办公室白板与书桌背景，外观以人物参考图为准
+            posterEnterRatio: 0.1333333333
+            posterFullRatio: 0.2
+            posterReturnRatio: 0.6
+            presenterFullRatio: 0.6666666667
+            posterAreaRatio: 0.8
+            endingHoldSeconds: 1
+            coverHoldSeconds: 1.2
+            minImageHoldSeconds: 1.2
+            imagesPerCard: 2
+    - id: news-drama
+      disabled: true
+      name: '@deepseek-ai/dsh-news-drama'
+      config:
+        requireConfirmation: false
+        allowedTools: [news_refresh, news_list, news_read, drama_catalog, drama_plan, drama_media, web_search, web_fetch, ask_user_question, present]
+        series:
+          title: 省点事小剧场
+          audience: 25–40 岁、关注生活开销和工作日常的观众
+          promise: 每集一个完整的生活笑点，让观众想看这两个人的下一件事
+          requireReferenceImages: true
+          cast:
+            - id: A
+              name: 噜噜
+              appearance: 黄色圆润河马，头顶橙色果实装饰，穿橙色短裤；外形与原角色图一致
+              personality: 行动快、爱尝试省钱办法，会承认自己的失误
+              voice: 活泼自然的卡通声线
+            - id: B
+              name: 噜妹
+              appearance: 黄色圆润河马，戴花边帽，穿粉色连体衣；外形与原角色图一致
+              personality: 善于追问和算账，也会被自己的小爱好打动
+              voice: 松弛清楚的卡通声线，略带调侃
+          defaultDurationSeconds: 15
+          minDurationSeconds: 12
+          maxDurationSeconds: 30
+          maxShotSeconds: 15
+          maxSpeechCharsPerSecond: 5
+          videoModelPreference: seedance-2-0-mini
+          videoResolution: hd

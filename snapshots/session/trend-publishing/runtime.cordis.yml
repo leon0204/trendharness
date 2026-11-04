@@ -1,0 +1,10 @@
+- insert:
+    - id: publishing
+      name: '@deepseek-ai/dsh-publishing'
+      config:
+        stateRoot: !!js process.cwd() + '/.publishing-snapshot'
+        executablePath: !!js process.cwd() + '/chromium-not-launched'
+        launchTimeoutMs: 1000
+        stepTimeoutMs: 1000
+        uploadTimeoutMs: 1000
+        pollIntervalMs: 100

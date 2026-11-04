@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/workflow/news-drama/README.md
+/:
+  en: 9ca48cc59319c66d
+  zh: b6893bf72ca268b5
+/deepseek-ai-dsh-news-drama:
+  en: 6e66605b5f4acee8
+  zh: 51f92bed6d9b4559
+/deepseek-ai-dsh-news-drama/summary:
+  en: 6ed7a8c1d468b968
+  zh: 62a2455d57a0745d
+/deepseek-ai-dsh-news-drama/table-of-contents:
+  en: b563e4ec4727d0de
+  zh: 96743a2cfcba9955
+/deepseek-ai-dsh-news-drama/use-this-package:
+  en: 66ec4a1a2bc4fb0c
+  zh: b7ed7b730bbd44e0
+/deepseek-ai-dsh-news-drama/understand-the-implementation:
+  en: f343cf78ddce55c5
+  zh: 85a668bf1c101743
+/deepseek-ai-dsh-news-drama/further-exploration:
+  en: fcdfe400dbf55012
+  zh: c87f6ca47dafecdf
+/deepseek-ai-dsh-news-drama/model-experience:
+  en: 215e7ba838619b7b
+  zh: 215e7ba838619b7b
+/deepseek-ai-dsh-news-drama/model-experience/editorial-workflow:
+  en: c5b721890c7e12c3
+  zh: 9020be364400c900
+/deepseek-ai-dsh-news-drama/model-experience/editorial-workflow/what-the-model-sees:
+  en: 5ccf07bf822fc233
+  zh: c452b890e478a5ac
+/deepseek-ai-dsh-news-drama/model-experience/editorial-workflow/what-the-model-sees/workflow-text:
+  en: 9204bae15c1605b9
+  zh: ad4011687c092439
+/deepseek-ai-dsh-news-drama/model-experience/editorial-workflow/token-effect:
+  en: fd0afbffe84e3fe5
+  zh: 30cdeb9a040aeadf
+/deepseek-ai-dsh-news-drama/model-experience/editorial-workflow/kv-cache-effect:
+  en: 4cccd35f70e360ac
+  zh: 5ff3e933cd53d659
+/deepseek-ai-dsh-news-drama/model-experience/plans-and-provider-requests:
+  en: c11b383b92cc34cc
+  zh: abb5d127eadc7947
+/deepseek-ai-dsh-news-drama/model-experience/plans-and-provider-requests/what-the-model-sees:
+  en: 9a173c89468f70ff
+  zh: fface499f3ccda24
+/deepseek-ai-dsh-news-drama/model-experience/plans-and-provider-requests/token-effect:
+  en: 04618007d02dcb2d
+  zh: e638f8873556d7e8
+/deepseek-ai-dsh-news-drama/model-experience/plans-and-provider-requests/kv-cache-effect:
+  en: 06e70451f29a569a
+  zh: 5604a61179c229e8
+/deepseek-ai-dsh-news-drama/known-limitations-and-deferred-work:
+  en: 769c534db666b9b1
+  zh: 5068b98b9f8538c0
+/deepseek-ai-dsh-news-drama/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

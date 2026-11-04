@@ -28,6 +28,11 @@ workflow 组让 agent（智能体）可以运行编排脚本，将工作委派�
 | [`workflow-ptc`](workflow-ptc/README.zh.md) | 通过共享的沙箱化 PTC Node 进程运行时执行工作流脚本 | 注册到 `ctx.workflowEngine` |
 | [`tool-workflow`](tool-workflow/README.zh.md) | 把 `workflow` 工具交给模型，用于脚本化多 agent 编排 | 注册到 `ctx.tools` |
 | [`marketing`](marketing/README.zh.md) | 编制宣传视频计划并调用外部媒体生成 | 注册到 `ctx.tools` |
+| [`news-collector`](news-collector/README.zh.md) | 采集订阅源并保存带来源与时间的新闻库 | `ctx.news` |
+| [`news-video`](news-video/README.zh.md) | 使用报道配图和连续解说制作新闻视频 | registers on `ctx.tools` |
+| [`publishing`](publishing/README.zh.md) | 准备抖音文案并填写尚未发布的网页表单 | registers on `ctx.tools` |
+| [`news-drama`](news-drama/README.zh.md) | 编写固定角色生活热点短剧并恢复制作任务 | 注册到 `ctx.tools` |
+| [`media-pavo`](media-pavo/README.zh.md) | 共享有界画布生成与恢复调用 | `ctx.pavoMedia` |
 | [`media-postprocess`](media-postprocess/README.zh.md) | 将已有字幕烧录到视频 | `ctx.mediaPostprocess` |
 
 -----

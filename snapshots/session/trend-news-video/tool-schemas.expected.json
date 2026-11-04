@@ -1,0 +1,423 @@
+{
+  "initial": [
+    {
+      "name": "media_music",
+      "description": "Reusable background music library. List imported tracks and the workflow default; import a user-supplied local audio file; select a persistent default only when the user asks (track_id=none disables it). Selection affects future plans, not approved plans. Mix adds a library track to one supplied music-free video locally, preserving narration and copying video packets. It cannot remove existing music. For a saved news plan use news_video_media action=music, which uses the frozen choice automatically. Never select or mix music without the user request or saved plan.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "import",
+              "select",
+              "mix"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "description": "Workflow name; use news for news videos."
+          },
+          "file": {
+            "type": "string",
+            "description": "Authorized local audio file for import."
+          },
+          "track_id": {
+            "type": "string",
+            "description": "Library track ID, or none to disable the workflow default."
+          },
+          "gain_db": {
+            "type": "number",
+            "description": "Music gain from -40 to -6 dB. Omit to retain the current setting."
+          },
+          "video_file": {
+            "type": "string",
+            "description": "One authorized local video without background music."
+          },
+          "video_url": {
+            "type": "string",
+            "description": "One returned HTTPS video URL without background music."
+          }
+        },
+        "required": [
+          "action",
+          "scope"
+        ]
+      }
+    },
+    {
+      "name": "news_video_catalog",
+      "description": "Read news-video duration, director recipe, configured presenter and music. Follow the configured presentation, source-image coverage, speech performance and ending requirements.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "news_video_images",
+      "description": "Optional extra-image discovery when the user requests more sources or prepared materials have a specific unresolved gap. For a retained news ID read news_read first; do not search merely to fill scene slots. Supply HTML news/official pages, never JPG/PNG image URLs. Retained article_ids read saved imageUrl fields; optional query searches additional pages. Returns retained image IDs and per-source failures; it does not generate media.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "page_urls": {
+            "type": "array",
+            "description": "HTTPS news or official page URLs. Empty when using query or article_ids.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "article_ids": {
+            "type": "array",
+            "description": "Retained news article IDs. Each imageUrl becomes a candidate with the article URL as its source page, without fetching that page.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "query": {
+            "type": "string",
+            "description": "Subject, event/date and official-image keywords; requires configured web search."
+          }
+        },
+        "required": [
+          "page_urls"
+        ]
+      }
+    },
+    {
+      "name": "news_video_media",
+      "description": "Preview the saved news-video prompt, generate using the configured review policy, read status, resume the original operation, or reply to its pending choice card with explicit user answers. Reply keeps the same conversation and persists its separate recovery ID; never use generate to answer a card. A planned receipt is terminal: report its message and stop polling. Only after an explicit user continuation request use continue with previous_operation_id and continuation_prompt to start one follow-up in the same conversation, checking existing tasks first. When catalog completion is enabled, generate and resume automatically wait for this operation, inspect actual output videos and return links with quality findings. They never regenerate on inspection failure. Retry only when status reports retryAllowed, using previous_operation_id and the same review policy; it keeps the plan and canvas. Never resubmit an uncertain job. Subtitles uses saved narration timing on one returned video without another generation; it does not verify speech alignment. Selected BGM attaches to the external generation request. Music is a local fallback for a confirmed music-free result only; do not mix again if the provider already added it. Provider completion does not establish final assembly or publication quality.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "generate",
+              "retry",
+              "status",
+              "resume",
+              "reply",
+              "continue",
+              "subtitles",
+              "music"
+            ]
+          },
+          "plan_id": {
+            "type": "string"
+          },
+          "review_event_id": {
+            "type": "string",
+            "description": "Required for reply: outer eventId from the current review, never its nested business ID."
+          },
+          "answers": {
+            "type": "array",
+            "description": "Required for reply: the user’s explicit choices. Do not invent choices, select defaults or ask again for an answer already given.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "questionKey": {
+                  "type": "string"
+                },
+                "optionId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "questionKey",
+                "optionId"
+              ]
+            }
+          },
+          "previous_operation_id": {
+            "type": "string",
+            "description": "Required for retry or continue: exact eligible operation ID returned by status. A changed or uncertain operation cannot be restarted."
+          },
+          "continuation_prompt": {
+            "type": "string",
+            "description": "Required for continue, only when the user explicitly requested continuing a turn that ended without media. First inspect existing tasks/nodes; reuse results and avoid duplicate generation. Never use it for a pending review or running/unknown operation."
+          },
+          "video_url": {
+            "type": "string",
+            "description": "Exact returned video URL; required for subtitles when the job returned multiple videos."
+          }
+        },
+        "required": [
+          "action",
+          "plan_id"
+        ]
+      }
+    },
+    {
+      "name": "news_video_plan",
+      "description": "Save a factual news video with source-image editing or optional native-presenter production. Presenter mode requires visual direction in every segment; segments describe one generated video, not separate clips. Omitted duration uses catalog default; segment durations must sum to the exact target. Use only image IDs retained by news_video_images in this conversation. One image can support multiple segments; do not search merely to fill scene slots. Facts require read sources and each segment links facts and a relevant image. This does not generate video.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "angle": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "description": "Exact final duration; omit to use configured default."
+          },
+          "music_track_id": {
+            "type": "string",
+            "description": "Omit to use the saved news BGM default; use none to disable it for this plan, or a media_music library ID for a one-plan override."
+          },
+          "cover": {
+            "type": "object",
+            "description": "News cover required by requireCover/director. In director mode the completed cover must connect to the video and fly into the main picture, not merely be delivered separately.",
+            "additionalProperties": false,
+            "properties": {
+              "headline": {
+                "type": "string"
+              },
+              "visual": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "headline",
+              "visual"
+            ]
+          },
+          "performance": {
+            "type": "object",
+            "description": "Required with configured director. Describe topic-appropriate emotional progression and the silent/natural reaction after the final line. Never read these directions aloud.",
+            "additionalProperties": false,
+            "properties": {
+              "tone": {
+                "type": "string"
+              },
+              "endingReaction": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tone",
+              "endingReaction"
+            ]
+          },
+          "reportImages": {
+            "type": "array",
+            "description": "In director mode enumerate ALL relevant article images, not just the images assigned to the three narration segments. Order them to match the story. Exclude unrelated ads/icons; do not silently discard useful report images.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "imageId": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "factIndices": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "required": [
+                "imageId",
+                "reason",
+                "factIndices"
+              ]
+            }
+          },
+          "excludedImages": {
+            "type": "array",
+            "description": "Account for every retrieved source-article image not in reportImages. Give a specific reason such as duplicate or unrelated advertisement. Display time or model limits require a revised plan, not silently dropping useful images.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "imageId": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "imageId",
+                "reason"
+              ]
+            }
+          },
+          "presentation": {
+            "type": "object",
+            "description": "Optional fictional adult presenter opening. Uses one native-audio video, never separate TTS mixed over an unrelated mouth animation. Provider must support the full duration or stop.",
+            "additionalProperties": false,
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "native-presenter"
+                ]
+              },
+              "description": {
+                "type": "string"
+              },
+              "openingSeconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "mode",
+              "description",
+              "openingSeconds"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "excerpt": {
+                  "type": "string"
+                },
+                "publishedDate": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "YYYY-MM-DD or null if unknown; never substitute collection date."
+                }
+              },
+              "required": [
+                "title",
+                "url",
+                "excerpt",
+                "publishedDate"
+              ]
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "sourceIndex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "text",
+                "sourceIndex"
+              ]
+            }
+          },
+          "unknowns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "durationSeconds": {
+                  "type": "number"
+                },
+                "narration": {
+                  "type": "string"
+                },
+                "imageId": {
+                  "type": "string"
+                },
+                "imageUse": {
+                  "type": "string",
+                  "enum": [
+                    "report-image",
+                    "background"
+                  ]
+                },
+                "imageReason": {
+                  "type": "string"
+                },
+                "visual": {
+                  "type": "string",
+                  "description": "Required when catalog requireCover is true or with presentation: actual on-screen content, headline, infographic or exact data matched to this narration. Not just an image selection reason."
+                },
+                "role": {
+                  "type": "string",
+                  "description": "Director mode: start with hook, end with commentary. Facts stay sourced; the final personal reaction adds no new factual claim.",
+                  "enum": [
+                    "hook",
+                    "explanation",
+                    "commentary"
+                  ]
+                },
+                "delivery": {
+                  "type": "string",
+                  "description": "Director mode: emotion, specific stressed words, breaths and connection to the preceding line. Not spoken and not subtitled."
+                },
+                "motion": {
+                  "type": "string",
+                  "enum": [
+                    "hold",
+                    "pan",
+                    "zoom"
+                  ]
+                },
+                "factIndices": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "required": [
+                "durationSeconds",
+                "narration",
+                "imageId",
+                "imageUse",
+                "imageReason",
+                "motion",
+                "factIndices"
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "angle",
+          "caption",
+          "sources",
+          "facts",
+          "unknowns",
+          "segments"
+        ]
+      }
+    }
+  ],
+  "changes": []
+}

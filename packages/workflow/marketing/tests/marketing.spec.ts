@@ -7,13 +7,11 @@ import Storage from '@deepseek-ai/dsh-storage'
 import * as JsonStorage from '@deepseek-ai/dsh-storage-json'
 import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
 import { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { briefSchema, resolvePlan, renderProductionPrompt } from '../src/plan.ts'
 import type { MarketingBrief } from '../src/plan.ts'
 import { MarketingRuntime } from '../src/runtime.ts'
 import { marketingDomain } from '../src/storage.ts'
-import { decodeReceipt } from '../src/pavo.ts'
 import type { MediaOperationId, MediaProvider, MediaReceipt, MediaSubmission } from '../src/media.ts'
 import { parseCanvasId } from '../src/media.ts'
 import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
@@ -155,22 +153,6 @@ it('rejects recovery under another account and does not fabricate a missing job'
   h.media.preflight.mockResolvedValue('account-2')
   await expect(h.runtime.resume(owner, plan.id, new AbortController().signal)).rejects.toThrow(/original Pavo account/)
   expect(h.media.resume).not.toHaveBeenCalled()
-})
-
-it('keeps reviews and partial outputs distinct from planning and completed generation', () => {
-  const id = brandString<MediaOperationId>('test-operation')
-  const decode = (data: object, ok = true, code = 0) => decodeReceipt({ ok, data: { operation_id: id, ...data } }, code, id)
-  expect(decode({ state: 'completed', generated: false }).state).toBe('planned')
-  expect(decode({ state: 'completed', generated: true }).state).toBe('planned')
-  expect(decode({ state: 'completed', generated: true, outputs: [{ url: 'https://example.com/v.mp4', mime_type: 'video/mp4' }] }).state).toBe('generated')
-  const review = { event_id: 'opaque-review', questions: [{ options: [{ id: 'opaque-choice' }] }] }
-  expect(decode({ state: 'awaiting_review', review })).toMatchObject({ state: 'needs_input', review })
-  expect(decode({ state: 'completed', generated: true }, false, 5).state).toBe('unknown')
-  expect(decode({ state: 'new-provider-state' }).state).toBe('unknown')
-  expect(decode({ state: 'failed', events: [{ type: 'error', code: '009999', message: '服务内部错误' }] }, false, 3))
-    .toMatchObject({ state: 'failed', generated: false, outputs: [], code: '009999', message: '服务内部错误' })
-  expect(() => decodeReceipt({ ok: true, data: { operation_id: 'different', state: 'running' } }, 0, id)).toThrow(/different operation/)
-  expect(() => decodeReceipt({ ok: false }, 3, id)).toThrow(/valid operation receipt/)
 })
 
 it('requires a deliberate identity choice and photos for named reference characters', () => {
@@ -327,12 +309,13 @@ it.each(['agent', 'explicit'] as const)('resolves and submits quality according 
   const overridden = { ...quality, videoModel: 'wan2.7', imageModel: 'other-image' }
   const plan = await h.runtime.prepare(owner, { ...directedBrief, quality: overridden })
   if (selection === 'agent') {
-    expect(plan.quality).toEqual({ modelSelection: 'agent', videoResolution: 'fhd', imageResolution: 'hd', exportResolution: 'fhd' })
+    expect(plan.quality).toEqual({ modelSelection: 'agent', preferredVideoModel: quality.videoModel, videoResolution: 'fhd', imageResolution: 'hd', exportResolution: 'fhd' })
   } else expect(plan.quality).toEqual(overridden)
   await h.runtime.generate(owner, plan.id, undefined, { productFile: '/product.jpg', actors: [] }, new AbortController().signal, approve)
   const submission = h.media.submit.mock.calls[0]![0]
   expect(submission.quality).toEqual(plan.quality)
   expect(submission.prompt.includes('wan2.7')).toBe(selection === 'explicit')
+  if (selection === 'agent') expect(submission.prompt).toContain(`优先使用 ${quality.videoModel}`)
   await h.reopen()
   expect(h.runtime.plan(owner, plan.id)).toEqual(plan)
 })

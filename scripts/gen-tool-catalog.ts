@@ -89,6 +89,11 @@ import type { WorkflowRun, WorkflowStartRequest } from '@deepseek-ai/dsh-workflo
 import * as ToolRalph from '@deepseek-ai/dsh-tool-ralph'
 import * as ToolWorkflow from '@deepseek-ai/dsh-tool-workflow'
 import * as Marketing from '@deepseek-ai/dsh-marketing'
+import * as NewsDrama from '@deepseek-ai/dsh-news-drama'
+import * as NewsVideo from '@deepseek-ai/dsh-news-video'
+import * as Publishing from '@deepseek-ai/dsh-publishing'
+import NewsCollector from '@deepseek-ai/dsh-news-collector'
+import * as MediaPavo from '@deepseek-ai/dsh-media-pavo'
 import * as MediaPostprocess from '@deepseek-ai/dsh-media-postprocess'
 import Storage from '@deepseek-ai/dsh-storage'
 import * as JsonStorage from '@deepseek-ai/dsh-storage-json'
@@ -197,6 +202,23 @@ export interface ToolPackage {
  */
 const TOOL_PACKAGES: ToolPackage[] = [
   {
+    pkg: '@deepseek-ai/dsh-news-collector', dir: 'news-collector', source: 'packages/workflow/news-collector/src/tools.ts',
+    requires: ['ctx.tools', 'ctx.storageDomain', 'ctx.web'], writes: ['tool/call', 'tool/result', 'retained articles and source collection status'],
+    async mount(ctx) {
+      const directory = await mkdtemp(resolve(tmpdir(), 'news-catalog-'))
+      ctx.effect(() => () => rm(directory, { recursive: true, force: true }))
+      await ctx.plugin(Storage)
+      await ctx.plugin(JsonStorage, { root: directory })
+      await ctx.plugin(StorageDomain, { backend: 'json' })
+      await ctx.plugin(WebRuntime)
+      await ctx.plugin(NewsCollector, { sources: [], autoRefresh: false, intervalMinutes: 30,
+        timeZone: 'Asia/Shanghai', maxArticles: 3000, maxItemsPerFeed: 100, maxContentChars: 12000,
+        fetchTimeoutMs: 20000, maxFeedBytes: 2000000, watchIntervalSeconds: 30, postLookbackDays: 3, maxAuthorChecks: 30,
+        materialsCacheMinutes: 60, maxArticleImages: 48, maxImageBytes: 1048576, maxArchivedArticles: 0 })
+    },
+    note: 'Source text may be an excerpt. A speaker marks that person’s own post; rows without one are reports. Published today and first collected today are different filters; source failures preserve saved articles.',
+  },
+  {
     pkg: '@deepseek-ai/dsh-media-postprocess',
     dir: 'media-postprocess',
     source: 'packages/workflow/media-postprocess/src/index.ts',
@@ -206,7 +228,11 @@ const TOOL_PACKAGES: ToolPackage[] = [
       const directory = await mkdtemp(resolve(tmpdir(), 'media-catalog-'))
       ctx.effect(() => () => rm(directory, { recursive: true, force: true }))
       await ctx.plugin(LocalSubprocessRuntime)
+      await ctx.plugin(Storage)
+      await ctx.plugin(JsonStorage, { root: directory })
+      await ctx.plugin(StorageDomain, { backend: 'json' })
       await ctx.plugin(MediaPostprocess, {
+        music: { maxBytes: 20971520, maxTracks: 50, maxDurationSeconds: 600, defaultGainDb: -18, fadeSeconds: 1 },
         outputRoot: directory, ffmpeg: 'ffmpeg', ffprobe: 'ffprobe', allowedDownloadHosts: [],
         maxVideoBytes: 268435456, maxDurationSeconds: 600, timeoutMs: 180000, graceMs: 1000, maxOutputBytes: 1048576,
         fontName: 'Noto Sans CJK SC', fontSizeRatio: 0.055, bottomMarginRatio: 0.16,
@@ -214,6 +240,73 @@ const TOOL_PACKAGES: ToolPackage[] = [
       })
     },
     note: 'Requires local FFmpeg with libass and supplied caption timing. Does not generate video, transcribe speech or verify audio alignment.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-news-drama', dir: 'news-drama', source: 'packages/workflow/news-drama/src/tools.ts',
+    requires: ['ctx.tools', 'ctx.agents', 'ctx.systemPrompt', 'ctx.storageDomain', 'ctx.userQuestions', 'ctx.pavoMedia'],
+    writes: ['tool/call', 'tool/result', 'short-drama scripts and generation receipts'],
+    async mount(ctx) {
+      const directory = await mkdtemp(resolve(tmpdir(), 'drama-catalog-'))
+      ctx.effect(() => () => rm(directory, { recursive: true, force: true }))
+      await ctx.plugin(AgentRegistry)
+      await ctx.plugin(LocalSubprocessRuntime)
+      await ctx.plugin(Storage)
+      await ctx.plugin(JsonStorage, { root: directory })
+      await ctx.plugin(StorageDomain, { backend: 'json' })
+      await ctx.plugin(UserQuestionService)
+      await ctx.plugin(MediaPavo, { executable: 'pavo', cwd: directory, environment: 'test',
+        apiUrl: 'https://example.com/api', webUrl: 'https://example.com', waitSeconds: 1, timeoutMs: 2000, graceMs: 100, maxOutputBytes: 1048576 })
+      await ctx.plugin(NewsDrama, {
+        requireConfirmation: true, allowedTools: ['drama_catalog', 'drama_plan', 'drama_media'],
+        series: {
+          title: 'Life-topic theater', audience: 'Adults interested in daily life', promise: 'One complete everyday story per episode',
+          cast: [
+            { id: 'A', name: 'A', appearance: 'Original cartoon in orange', personality: 'Curious and impulsive', voice: 'Lively adult' },
+            { id: 'B', name: 'B', appearance: 'Original cartoon in blue', personality: 'Thoughtful and playful', voice: 'Relaxed adult' },
+          ],
+          defaultDurationSeconds: 45, minDurationSeconds: 20, maxDurationSeconds: 60, maxShotSeconds: 15,
+          maxSpeechCharsPerSecond: 5, videoModelPreference: 'seedance-2-0-fast', videoResolution: 'fhd',
+        },
+      })
+    },
+    note: 'Sources are supplied evidence, not independent verification. Planning and preview are local; production uses configured consent and one recoverable Pavo operation per saved script.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-publishing', dir: 'publishing', source: 'packages/workflow/publishing/src/index.ts',
+    requires: ['ctx.tools', 'ctx.systemPrompt'],
+    writes: ['tool/call', 'tool/result', 'publishing drafts, browser profile and screenshots'],
+    async mount(ctx) {
+      const directory = await mkdtemp(resolve(tmpdir(), 'publishing-catalog-'))
+      ctx.effect(() => () => rm(directory, { recursive: true, force: true }))
+      await ctx.plugin(Publishing, { stateRoot: directory, executablePath: '/fixture/chromium',
+        launchTimeoutMs: 1000, stepTimeoutMs: 1000, uploadTimeoutMs: 1000, pollIntervalMs: 100 })
+    },
+    note: 'Preparation saves model-written copy. Filling selects the first AI-recommended cover and AI declaration, verifies the form and stops before publication. Final publication is always manual.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-news-video', dir: 'news-video', source: 'packages/workflow/news-video/src/tools.ts',
+    requires: ['ctx.tools', 'ctx.agents', 'ctx.systemPrompt', 'ctx.storageDomain', 'ctx.userQuestions', 'ctx.pavoMedia', 'ctx.web'],
+    writes: ['tool/call', 'tool/result', 'news plans, discovered image links and generation receipts'],
+    async mount(ctx) {
+      const directory = await mkdtemp(resolve(tmpdir(), 'news-video-catalog-'))
+      ctx.effect(() => () => rm(directory, { recursive: true, force: true }))
+      await ctx.plugin(AgentRegistry)
+      await ctx.plugin(WebRuntime)
+      await ctx.plugin(LocalSubprocessRuntime)
+      await ctx.plugin(Storage)
+      await ctx.plugin(JsonStorage, { root: directory })
+      await ctx.plugin(StorageDomain, { backend: 'json' })
+      await ctx.plugin(UserQuestionService)
+      await ctx.plugin(MediaPavo, { executable: 'pavo', cwd: directory, environment: 'test',
+        apiUrl: 'https://example.com/api', webUrl: 'https://example.com', waitSeconds: 1, timeoutMs: 2000, graceMs: 100, maxOutputBytes: 1048576 })
+      await ctx.plugin(NewsVideo, {
+        requireConfirmation: true, allowedTools: ['news_video_images', 'news_video_catalog', 'news_video_plan', 'news_video_media'],
+        maxImagePages: 4, maxImagesPerPage: 6, imageFetchTimeoutMs: 20000,
+        settings: { defaultDurationSeconds: 30, minDurationSeconds: 20, maxDurationSeconds: 60,
+          maxSpeechCharsPerSecond: 5, videoResolution: 'fhd' },
+      })
+    },
+    note: 'Sources are supplied evidence, not independent verification. Planning and preview are local; production uses configured consent and one recoverable Pavo operation per saved script.',
   },
   {
     pkg: '@deepseek-ai/dsh-marketing',

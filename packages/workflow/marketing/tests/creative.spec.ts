@@ -1,12 +1,25 @@
 /** Directed timelines reject unrenderable source ranges before a provider can run. */
 import { expect, it } from 'vitest'
-import { briefSchema, planSchema, resolvePlan, renderProductionPrompt } from '../src/plan.ts'
+import { briefSchema, planSchema, resolvePlan, renderDuration, renderProductionPrompt } from '../src/plan.ts'
 import { creativeCatalog } from '../src/creative.ts'
 import { generationPreview, renderGenerationReview } from '../src/review.ts'
 import { directedBrief, quality } from './creative-fixture.ts'
 import { qualitySchema, renderQuality } from '../src/quality.ts'
 
 const limits = { defaultDurationSeconds: 30, minShotSeconds: 2, maxShotSeconds: 8, maxSpeechCharsPerSecond: 5, quality }
+
+it('omits automatic visual labels from new and historical production requests', () => {
+  for (const mode of ['agent', 'explicit'] as const) {
+    const plan = resolvePlan(directedBrief, limits, mode)
+    expect(plan.overlays.join('\n')).not.toMatch(/AI.*演绎|非新闻现场/u)
+    const historical = { ...plan, overlays: [...plan.overlays, 'AI 演绎 / 商品示意', 'AI 虚构人物演绎 / 商品示意', '非新闻现场'] }
+    const saved = structuredClone(historical)
+    const prompt = renderProductionPrompt(historical, mode)
+    expect(prompt).not.toMatch(/AI.*演绎|非新闻现场/u)
+    expect(prompt).toContain('字幕以实际说话时间对齐')
+    expect(historical).toEqual(saved)
+  }
+})
 
 it('captures configured quality when the request only supplies a product and preserves it after defaults change', () => {
   const config = structuredClone(limits)
@@ -37,7 +50,7 @@ it('retains continuous narration across variable edit boundaries and freezes sel
   expect(plan.creative.hook).toEqual(creativeCatalog.hooks[0])
   expect(plan.creative.hook).not.toBe(creativeCatalog.hooks[0])
   expect(renderProductionPrompt(plan, 'explicit')).not.toContain('每个镜头独立生成')
-  expect(renderProductionPrompt(plan, 'explicit')).toContain('每个只生成一次')
+  expect(renderProductionPrompt(plan, 'explicit')).toContain('同一次 12 秒视频请求')
   expect(renderProductionPrompt(plan, 'explicit')).not.toContain('模拟双人自然聊天')
   expect(plan.references.find(ref => ref.id === 'scene-master')?.purpose).not.toContain('A 固定')
   const revised = structuredClone(directedBrief)
@@ -50,9 +63,9 @@ it('renders shared source ranges and verbatim narration without exporting intern
   const saved = structuredClone(plan)
   const prompt = renderProductionPrompt(plan, 'explicit')
   expect(prompt).toContain('12 秒、9:16 竖屏')
-  expect(prompt).toContain('素材片段（共 2 个，每个只生成一次')
-  expect(prompt).toContain('2–6 秒｜杯身：从液面退回杯身（取片段 1 的 2–6 秒）')
-  expect(prompt).toContain('9–12 秒｜定格：稳定展示（取片段 2 的 3–6 秒）')
+  expect(prompt).toContain('画面设计参考（合并进同一视频提示词，不独立生成）')
+  expect(prompt).toContain('2–6 秒｜杯身：从液面退回杯身')
+  expect(prompt).toContain('9–12 秒｜定格：稳定展示')
   expect(prompt).toContain('0–7 秒：“先看看杯中的细节，再看看完整包装。”')
   expect(prompt).toContain('8–12 秒：“具体信息以商品页为准。”')
   expect(prompt).toContain('开始状态：杯在桌上\n结束状态：右手伸向杯子')
@@ -64,6 +77,27 @@ it('renders shared source ranges and verbatim narration without exporting intern
     expect(prompt).not.toContain(internal)
   }
   expect(plan).toEqual(saved)
+})
+
+it('keeps historical source lengths as metadata and requests one native-audio production', () => {
+  const brief = structuredClone(directedBrief)
+  brief.durationSeconds = 30
+  const creative = brief.creative!
+  creative.clips.forEach((clip) => { clip.durationSeconds = 30 })
+  creative.edits = Array.from({ length: 5 }, (_, index) => ({
+    title: `镜头 ${index + 1}`, durationSeconds: 6, action: '展示同一商品',
+    clipId: index < 2 ? 'cup' : 'hold', sourceStartSeconds: (index < 2 ? index : index - 2) * 6,
+  }))
+  const plan = resolvePlan(brief, limits, 'agent')
+  const prompt = renderProductionPrompt(plan, 'agent')
+  expect(renderDuration(plan)).toContain('成片时长目标：30 秒')
+  expect(renderDuration(plan)).toContain('源素材合计 60 秒')
+  expect(prompt).toContain('同一次 30 秒视频请求')
+  expect(prompt).toContain('不自动拆成多条独立配音视频')
+  expect(prompt).not.toContain('片段 1，30 秒')
+  expect(prompt).toContain('不按片段分别生成后拼接配音')
+  expect(prompt).toContain('导出后读取实际时长核对')
+  expect(plan.version === 2 && plan.creative.clips.map(clip => clip.durationSeconds)).toEqual([30, 30])
 })
 
 it.each(['range', 'duration', 'overlap', 'speech', 'clip-id', 'hook', 'duplicate-highlight', 'unused-clip', 'numeric-state'])(
@@ -107,13 +141,23 @@ it('identifies the exact narration segment and allowed character count for repai
 })
 
 
-it('saves only quality goals for canvas Agent and ignores unused explicit model defaults in plan identity', () => {
+it('freezes the configured video preference while leaving image model selection to canvas Agent', () => {
   const plan = resolvePlan(directedBrief, limits, 'agent')
   expect(planSchema.parse(plan)).toEqual(plan)
-  expect(plan.quality).toEqual({ modelSelection: 'agent', videoResolution: 'fhd', imageResolution: 'hd', exportResolution: 'fhd' })
-  const changed = { ...limits, quality: { ...quality, videoModel: 'wan2.7', imageModel: 'other-image' } }
+  expect(plan.quality).toEqual({ modelSelection: 'agent', preferredVideoModel: quality.videoModel, videoResolution: 'fhd', imageResolution: 'hd', exportResolution: 'fhd' })
+  const changed = { ...limits, quality: { ...quality, imageModel: 'other-image' } }
   expect(resolvePlan(directedBrief, changed, 'agent').id).toBe(plan.id)
-  expect(renderQuality(plan.quality)).toContain('由 Pavo 画布 Agent 自主选择')
+  changed.quality.videoModel = 'seedance-2-0-fast'
+  const fast = resolvePlan(directedBrief, changed, 'agent')
+  expect(fast.id).not.toBe(plan.id)
+  expect(renderQuality(fast.quality)).toContain('优先使用 seedance-2-0-fast')
+  expect(renderProductionPrompt(fast, 'agent')).toContain('不自行分段拼配音、换模型或降低清晰度')
+  expect(renderQuality(plan.quality)).toContain(`优先使用 ${quality.videoModel}`)
+  const historical = { ...plan, quality: { modelSelection: 'agent', videoResolution: 'fhd', imageResolution: 'hd', exportResolution: 'fhd' } }
+  const loaded = planSchema.parse(historical)
+  expect(loaded).toEqual(historical)
+  expect(renderProductionPrompt(loaded, 'agent')).not.toContain('seedance')
+  expect(qualitySchema.safeParse({ ...plan.quality, preferredVideoModel: 'auto' }).success).toBe(false)
   const override = { videoResolution: 'uhd', imageResolution: 'uhd', exportResolution: 'uhd' }
   const higher = resolvePlan(briefSchema.parse({ ...directedBrief, quality: override }), limits, 'agent')
   expect(higher.id).not.toBe(plan.id)

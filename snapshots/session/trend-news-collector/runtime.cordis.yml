@@ -1,0 +1,24 @@
+[
+  {
+    "insert": [
+      {
+        "id": "news-collector",
+        "name": "@deepseek-ai/dsh-news-collector",
+        "config": {
+          "sources": [],
+          "autoRefresh": false,
+          "intervalMinutes": 30,
+          "timeZone": "Asia/Shanghai",
+          "maxArticles": 100,
+          "maxItemsPerFeed": 10,
+          "maxContentChars": 1000,
+          "maxFeedBytes": 2000000,
+          "fetchTimeoutMs": 20000,
+          "watchIntervalSeconds": 30,
+          "postLookbackDays": 3,
+          "maxAuthorChecks": 30
+        }
+      }
+    ]
+  }
+]

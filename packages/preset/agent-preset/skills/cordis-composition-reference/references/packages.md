@@ -87,6 +87,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@deepseek-ai/dsh-client-ui-layout` | no | Shell plugin: three-column AppFrame with drag handles, ctx.layout viewing-state service (navigation + panels) |
 | `@deepseek-ai/dsh-client-ui-message-feedback` | no | The Web feedback surface: per-message Like/Dislike in the assistant-message action strip and the feedback dialog behind both ratings and /feedback, backed by the messageFeedback and sessionFeedback Host Remotes |
 | `@deepseek-ai/dsh-client-ui-model-selection` | no | Model selection over the shared model catalog, Session projection, and session.selectModel |
+| `@deepseek-ai/dsh-client-ui-news` | no | News collection, source settings and article selection page |
 | `@deepseek-ai/dsh-client-ui-open-in-app` | no | Web "Open In..." controls: the Session-header split button opening the workspace directory in an installed application, and the document preview's default-application controls for one file |
 | `@deepseek-ai/dsh-client-ui-permission-presets` | no | Permission surfaces: a new-session default in General settings and a current-session /permission popup over the permissions projection |
 | `@deepseek-ai/dsh-client-ui-plan` | no | Plan mode controls, persistent transcript plan cards, and sidebar Markdown previews |
@@ -529,7 +530,12 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | Package | Config | Description |
 |---|---|---|
 | `@deepseek-ai/dsh-marketing` | yes | Marketing scene recipes, production plans and recoverable canvas media generation |
+| `@deepseek-ai/dsh-media-pavo` | yes | Shared bounded Pavo canvas generation and recovery transport |
 | `@deepseek-ai/dsh-media-postprocess` | yes | Reusable local video subtitle rendering from supplied timelines |
+| `@deepseek-ai/dsh-news-collector` | yes | Durable news library for RSS, Atom and JSON sources with source health and date-aware browsing |
+| `@deepseek-ai/dsh-news-drama` | yes | Recurring life-topic short dramas with sourced news notes and recoverable production |
+| `@deepseek-ai/dsh-news-video` | yes | Source-based news videos with report images, continuous narration and reviewed production |
+| `@deepseek-ai/dsh-publishing` | yes | Prepare Douyin publishing copy and fill a browser draft for manual publication |
 | `@deepseek-ai/dsh-tool-workflow` | yes | Model-facing workflow tool: run a JavaScript orchestration script over ctx.workflowEngine |
 | `@deepseek-ai/dsh-workflow-ptc` | yes | Workflow orchestration in the shared sandboxed Node PTC runtime |
 

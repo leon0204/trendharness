@@ -1,0 +1,55 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/workflow/publishing/README.md
+/:
+  en: 091ae7aec94b9db9
+  zh: 54ed18ae5d946c43
+/deepseek-ai-dsh-publishing:
+  en: 7ec67aa6af919a0f
+  zh: 47e6a5dbca5ed04c
+/deepseek-ai-dsh-publishing/summary:
+  en: 48467ff7f459a90e
+  zh: 49507fd79b5613f1
+/deepseek-ai-dsh-publishing/table-of-contents:
+  en: 4e53164159b5ce41
+  zh: 281ecc5c727b240a
+/deepseek-ai-dsh-publishing/use-this-package:
+  en: 38a700797ac5b5f7
+  zh: 13e280c4f157473d
+/deepseek-ai-dsh-publishing/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-publishing/model-experience/publishing-instructions:
+  en: d76acd9e319036f9
+  zh: 5e02e8a253540bbc
+/deepseek-ai-dsh-publishing/model-experience/publishing-instructions/what-the-model-sees:
+  en: 680d329316fbf96b
+  zh: 73f5ec548e8805f3
+/deepseek-ai-dsh-publishing/model-experience/publishing-instructions/what-the-model-sees/publishing-context:
+  en: 623bfcbb18d7cc6d
+  zh: 2143ab844ecbef98
+/deepseek-ai-dsh-publishing/model-experience/publishing-instructions/token-effect:
+  en: 1206f94fd2c5352f
+  zh: bc9d16c3f98d3cf9
+/deepseek-ai-dsh-publishing/model-experience/publishing-instructions/kv-cache-effect:
+  en: bc70f45c192ec1c5
+  zh: e71965eb983323c1
+/deepseek-ai-dsh-publishing/model-experience/tools-and-receipts:
+  en: f8084ff0eb3bf1ee
+  zh: 673bad5ebd555c56
+/deepseek-ai-dsh-publishing/model-experience/tools-and-receipts/what-the-model-sees:
+  en: f2804be7fa81cce9
+  zh: 03a809717630f78d
+/deepseek-ai-dsh-publishing/model-experience/tools-and-receipts/token-effect:
+  en: 55bfafc044921cac
+  zh: 229a2ac532c17650
+/deepseek-ai-dsh-publishing/model-experience/tools-and-receipts/kv-cache-effect:
+  en: 8742074927402ee9
+  zh: 64766356f4bc96f0
+/deepseek-ai-dsh-publishing/known-limitations-and-deferred-work:
+  en: 3cf4b905f027c546
+  zh: 87fa6b4cbb3ad78c
+/deepseek-ai-dsh-publishing/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

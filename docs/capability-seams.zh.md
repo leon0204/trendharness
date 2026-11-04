@@ -310,7 +310,15 @@ flowchart LR
   pkg_workflow["workflow"]
   svc_workflowEngine["ctx.workflowEngine<br/>Workflow script engine"]
   pkg_tool_workflow["tool-workflow"]
+  pkg_news_collector["news-collector"]
+  svc_news["ctx.news<br/>Retained news library"]
+  pkg_client_ui_news["client-ui-news"]
+  pkg_news_video["news-video"]
+  pkg_media_pavo["media-pavo"]
+  svc_pavoMedia["ctx.pavoMedia<br/>Pavo canvas media transport"]
+  pkg_news_drama["news-drama"]
   pkg_media_postprocess["media-postprocess"]
+  svc_mediaMusic["ctx.mediaMusic<br/>Retained music library"]
   svc_mediaPostprocess["ctx.mediaPostprocess<br/>Local media postprocessing"]
   pkg_marketing["marketing"]
   pkg_webhook["webhook"]
@@ -414,8 +422,11 @@ flowchart LR
   pkg_lsp_stdio --> svc_lsp
   pkg_mcp_client --> svc_mcpResources
   pkg_mcp_resources --> svc_mcpResources
+  pkg_media_pavo --> svc_pavoMedia
+  pkg_media_postprocess --> svc_mediaMusic
   pkg_media_postprocess --> svc_mediaPostprocess
   pkg_message_feedback --> svc_messageFeedback
+  pkg_news_collector --> svc_news
   pkg_office_to_pdf --> svc_officeToPdf
   pkg_otel --> svc_otel
   pkg_permission_presets --> svc_permissionPresets
@@ -550,10 +561,18 @@ flowchart LR
   svc_llm --> pkg_compaction_basic
   svc_lsp --> pkg_tool_lsp
   svc_mcpResources --> pkg_mcp_resources
+  svc_mediaMusic --> pkg_client_ui_news
+  svc_mediaMusic --> pkg_news_video
   svc_mediaPostprocess --> pkg_marketing
+  svc_mediaPostprocess --> pkg_news_drama
+  svc_mediaPostprocess --> pkg_news_video
+  svc_news --> pkg_client_ui_news
+  svc_news --> pkg_news_video
   svc_officeToPdf --> pkg_client_ui_sidebar_documentpreview
   svc_otel --> pkg_host_product_telemetry_otel
   svc_otel --> pkg_session_telemetry_otel
+  svc_pavoMedia --> pkg_news_drama
+  svc_pavoMedia --> pkg_news_video
   svc_pluginManager --> pkg_plugin_manager
   svc_pluginManager --> pkg_ui_settings_plugin_inventory
   svc_pluginMarket --> pkg_client_ui_plugin_market
@@ -768,7 +787,10 @@ flowchart LR
 | `ctx.webApp` | `core` | [`web-app`](../packages/bundle/web-app) | - | [`harness-dev-context`](../packages/context/harness-dev-context) | - | web-runtime 行为其 Web GUI 公告一个 URL：配置了 publicUrl 时用它，否则用监听器 origin；DSH_WEB_URL、启动 URL 与 harness-dev-context 读取同一个值。 |
 | `ctx.clientModules` | `core` | [`client-modules`](../packages/client/modules) | - | [`client-hmr`](../packages/client/hmr) | - | 通过增量 `dsh.client` 扫描组合 __DSH_BOOT__ 入口图，提供插件组合包，并通知重建／图变更订阅方。 |
 | `ctx.workflowEngine` | `seam` | [`workflow`](../packages/workflow/workflow) | [`workflow-ptc`](../packages/workflow/workflow-ptc) | [`tool-workflow`](../packages/workflow/tool-workflow), [`tool-ralph`](../packages/experimental/tool-ralph) | - | 每个上下文使用一个引擎，与 bash 相同，且没有具名提供方注册表；通用工作流与固定 Ralph 消费方启动运行，其中的 agent() 调用通过 ctx.subagents 扇出。 |
-| `ctx.mediaPostprocess` | `core` | [`media-postprocess`](../packages/workflow/media-postprocess) | - | [`marketing`](../packages/workflow/marketing) | - | 通过本地 FFmpeg 将已有字幕烧录到新视频，业务插件复用该服务，不提交供应商生成任务。 |
+| `ctx.news` | `service` | [`news-collector`](../packages/workflow/news-collector) | - | [`client-ui-news`](../packages/client/ui-news), [`news-video`](../packages/workflow/news-video) | - | 采集配置的订阅源，保存带来源的新闻，为网页和有日志记录的新闻工具提供数据，不调用模型。 |
+| `ctx.pavoMedia` | `core` | [`media-pavo`](../packages/workflow/media-pavo) | - | [`news-drama`](../packages/workflow/news-drama), [`news-video`](../packages/workflow/news-video) | - | 提交与恢复画布操作；工作流调用方负责确认与持久化提交预留记录。营销工作流也通过现有部署配置复用此传输类。 |
+| `ctx.mediaMusic` | `service` | [`media-postprocess`](../packages/workflow/media-postprocess) | - | [`client-ui-news`](../packages/client/ui-news), [`news-video`](../packages/workflow/news-video) | - | 保存导入的音乐和各工作流默认配乐；已保存计划记录曲目选择，供本地混音使用，不触发供应商生成。 |
+| `ctx.mediaPostprocess` | `core` | [`media-postprocess`](../packages/workflow/media-postprocess) | - | [`marketing`](../packages/workflow/marketing), [`news-drama`](../packages/workflow/news-drama), [`news-video`](../packages/workflow/news-video) | - | 通过本地 FFmpeg 将已有字幕烧录到新视频，业务插件复用该服务，不提交供应商生成任务。 |
 | `ctx.webhookRuntime` | `core` | [`webhook`](../packages/experimental/webhook) | - | [`webhook-github`](../packages/experimental/webhook-github) | - | 提供方适配器分派已认证交付；可信插件注册独立的进程本地规则，runtime 把非 null 结果转换为普通的 Workspace-backed Session，不保留交付或完成状态。 |
 | `ctx.lsp` | `seam` | [`lsp`](../packages/lsp/lsp) | [`lsp-stdio`](../packages/lsp/lsp-stdio) | [`tool-lsp`](../packages/lsp/tool-lsp) | - | 提供方注册与选择，加上恰好四种操作的标准化查询执行；该 seam 不提供协议逃生口，后端必须转换为标准化请求和结果。 |
 | `ctx.dynamicCordisRunner` | `core` | [`cordis-host-runner`](../packages/extensions/cordis-host-runner) | - | [`tool-cordis`](../packages/extensions/tool-cordis) | - | 拥有内存定义注册表、Host 半的 vm 沙箱和 request-run 往返流程；浏览器页面通过其 Remote 命名空间在线访问同一服务。 |

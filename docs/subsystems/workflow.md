@@ -8,6 +8,8 @@ Service Definition: [dsh-workflow](../../packages/workflow/workflow) (`ctx.workf
 
 Sources: browser-safe vocabulary in [`packages/workflow/workflow/src/types.ts`](../../packages/workflow/workflow/src/types.ts), Host request and live-run handles in [`runtime-types.ts`](../../packages/workflow/workflow/src/runtime-types.ts).
 
+[News video editing](../../packages/workflow/news-video/README.md) uses retrieved report images and continuous narration independently of the recurring-character drama workflow. Shared Pavo submissions accept local `referenceFiles` and optional retrieved HTTPS `referenceUrls`; URL images attach after local files. The workflow owns source attribution, consent and durable recovery.
+
 ## The start request
 
 What a caller asks for when starting a run. The ordinary workflow tool builds this from the model's `{ script, meta, args }` call plus the calling agent; specialized consumers may also select one engine-wide `subagentProvider` and lower `maxTotalAgents` for the run, but the script cannot observe or replace either policy. `meta` and `args` are plain JSON DATA (the engine validates `meta` against its schema and rejects loud BEFORE anything runs — no script text is ever evaluated to obtain it). `parent` is REQUIRED — every child the script starts is attributed to it, and cwd, lineage, and depth pass through the [subagent seam](subagent.md).
@@ -135,6 +137,43 @@ The record protocol allows one start per run, positive unique member sequences, 
 
 Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
+<a id="ctxmediamusic--mediamusic"></a>
+
+### `ctx.mediaMusic` — `MediaMusic`
+
+Imports are bounded and serialized; changing defaults never mutates saved plans.
+
+```ts cordis-catalog
+/** Read available tracks and the persistent default for a workflow.
+ * @param scope Workflow name, such as news.
+ * @returns Retained choices; an unconfigured workflow has no music.
+ */
+@Remote async list(scope: string): Promise<MusicSnapshot>
+
+/** Save a workflow default after validating the selected imported track.
+ * @param scope Workflow name; selection only affects future plans.
+ * @param trackId Library identity, or null to disable music.
+ * @param gainDb Music level relative to normalized audio, from -40 to -6 dB.
+ * @returns Durable choice; failure leaves the previous default unchanged.
+ */
+@Remote choose(scope: string, trackId: MusicTrackId | null, gainDb: number): Promise<MusicChoice>
+
+/** Import an uploaded audio file; decoding and probing precede library publication.
+ * @param name User-facing filename; never used as a filesystem path.
+ * @param base64 Exact file bytes encoded as base64, bounded before decoding.
+ * @returns Stable content identity; importing identical bytes does not duplicate a track.
+ */
+@Remote importAudio(name: string, base64: string): Promise<MusicTrack>
+
+/** Return a normalized, bounded audio preview from the retained library.
+ * @param id Existing track identity.
+ * @returns M4A data URL suitable for an audio element; arbitrary host paths are not accepted.
+ */
+@Remote async preview(id: MusicTrackId): Promise<string>
+```
+
+Source: [`packages/workflow/media-postprocess/src/music.ts`](../../packages/workflow/media-postprocess/src/music.ts)
+
 <a id="ctxmediapostprocess--mediapostprocessruntime"></a>
 
 ### `ctx.mediaPostprocess` — `MediaPostprocessRuntime`
@@ -151,6 +190,50 @@ Shared rendering runtime used by independent media tools and business plugins.
  */
 render(owner: SessionId, cwd: string, request: SubtitleRequest, signal: AbortSignal): Promise<SubtitleResult>
 
+/** Decode an immutable copy and retain sampled frames for a separate visual review.
+ * @param owner Conversation owning the evidence.
+ * @param cwd Authorized source-file directory.
+ * @param source Exact returned video or authorized local file.
+ * @param request Explicit frame sampling budget.
+ * @param signal Cancels download, decoding and sampling.
+ * @returns Measured metadata, content hash and frame paths; no semantic or audio-sync verdict.
+ */
+inspect(owner: SessionId, cwd: string, source: SubtitleRequest['source'], request: VideoInspectionRequest, signal: AbortSignal): Promise<VideoInspection>
+
+/** Normalize and retain uploaded audio without trusting its filename or extension.
+ * @param name Display label only.
+ * @param bytes Uploaded audio bytes.
+ * @param limits Music library limits.
+ * @param signal Import cancellation.
+ * @returns Content identity and measured duration after successful decoding.
+ */
+importMusic(name: string, bytes: Uint8Array, limits: MusicConfig, signal: AbortSignal): Promise<MusicTrack>
+
+/** Read an imported audio preview; IDs cannot address other files.
+ * @param id Validated library track identity.
+ * @param maxBytes Maximum retained preview bytes.
+ * @param signal Read cancellation.
+ * @returns Browser-playable normalized audio data URL.
+ */
+musicPreview(id: MusicTrackId, maxBytes: number, signal: AbortSignal): Promise<string>
+
+/** Resolve a retained music file for an external provider upload, without exposing arbitrary paths.
+ * @param id Frozen library identity from a saved plan.
+ * @param signal Cancellation before dispatch.
+ * @returns Provider-compatible MP3 path in the subprocess filesystem; missing files reject before generation.
+ */
+musicFile(id: MusicTrackId, signal: AbortSignal): Promise<string>
+
+/** Add selected music while copying video packets and retaining the original narration.
+ * @param owner Conversation owning the result.
+ * @param cwd Authorized working directory for a local video input.
+ * @param source Video without existing music; embedded music cannot be separated here.
+ * @param choice Frozen library selection and mixing levels.
+ * @param signal Cancellation covering download, mixing and verification.
+ * @returns New MP4 and manifest; the original video remains unchanged.
+ */
+mixMusic(owner: SessionId, cwd: string, source: SubtitleRequest['source'], choice: MusicChoice, signal: AbortSignal): Promise<MusicMixResult>
+
 /** Abort and drain subprocesses before withdrawing the service.
  * @returns Resolution after every owned render has removed partial files.
  */
@@ -160,6 +243,110 @@ async dispose(): Promise<void>
 Types: [SessionId](core.md)
 
 Source: [`packages/workflow/media-postprocess/src/runtime.ts`](../../packages/workflow/media-postprocess/src/runtime.ts)
+
+<a id="ctxnews--newscollector"></a>
+
+### `ctx.news` — `NewsCollector`
+
+One mounted news library; collection does not invoke a language or video model.
+
+```ts cordis-catalog
+/** Query retained news and source health without collecting again.
+ * @param query Date, source, category, text and paging filters.
+ * @returns One bounded page, including source and last-success information.
+ */
+@Remote async list(query: NewsQuery): Promise<NewsSnapshot>
+
+/** Read the source-provided text saved for an article.
+ * @param id Article identity returned by list.
+ * @returns Retained content, which can be a feed excerpt rather than a complete report.
+ */
+@Remote async read(id: NewsArticleId): Promise<NewsArticle>
+
+/** Prepare original article text and images before opening a creation draft.
+ * @param id Article identity returned by list.
+ * @returns Cached materials with source dates, retrieval time and coverage warnings; concurrent callers share one fetch.
+ */
+@Remote async prepare(id: NewsArticleId): Promise<NewsPreparedArticle>
+
+/** Read one image of an article from its local copy, saving it first when needed.
+ * @param id Article identity returned by list.
+ * @param url Image address listed in the article's prepared materials; other addresses are refused.
+ * @returns Data URL for an image element.
+ */
+@Remote async image(id: NewsArticleId, url: string): Promise<string>
+
+/** Start or join collection; disconnecting a caller does not cancel shared collection.
+ * @returns Resolution when all enabled sources have settled; per-source failures are in list results.
+ */
+@Remote async refresh(): Promise<void>
+
+/** Save source and scheduling edits with optimistic revision checking.
+ * @param settings Complete replacement using the originally loaded revision.
+ * @returns Resolution after durable save; rejected edits preserve the previous settings.
+ */
+@Remote async save(settings: NewsSettings): Promise<void>
+
+/** Stream retained pages with coalesced invalidations and bounded idle refreshes.
+ * @param query Same page selection as list.
+ * @param signal Cancels this subscriber only.
+ * @returns Current page first, then changes; listeners and timers are released on cancellation.
+ */
+@Remote({ mode: 'stream' }) async *watch(query: NewsQuery, signal: AbortSignal): AsyncIterable<NewsSnapshot>
+```
+
+Source: [`packages/workflow/news-collector/src/index.ts`](../../packages/workflow/news-collector/src/index.ts)
+
+<a id="ctxpavomedia--pavomediaservice"></a>
+
+### `ctx.pavoMedia` — `PavoMediaService`
+
+Canvas operations; workflow consumers own consent, durable reservations and recovery.
+
+```ts cordis-catalog
+/** Create a dedicated canvas without starting paid media generation.
+ * @param title Human-readable project title.
+ * @param signal Cancellation of the creation request.
+ * @returns The actual created canvas and optional project link.
+ */
+createCanvas(title: string, signal: AbortSignal): Promise<{ canvasId: MediaCanvasId; projectUrl?: string }>
+
+/** Validate executable and live account before reserving a paid submission.
+ * @param signal Cancellation of preflight.
+ * @returns The live provider account identifier, never credentials.
+ */
+preflight(signal: AbortSignal): Promise<string>
+
+/** Submit exactly once; an uncertain response must be recovered, never resubmitted.
+ * @param input Persisted operation identity and resolved production prompt.
+ * @param signal Cancellation of waiting; it does not cancel the remote operation.
+ * @returns Provider receipt or a failure whose outcome may be unknown.
+ */
+submit(input: MediaSubmission, signal: AbortSignal): Promise<MediaReceipt>
+
+/** Answer the current review once; callers persist the resolved reply before dispatch.
+ * @param input Explicit user choices and the CLI-derived reply operation identity.
+ * @param signal Cancellation of waiting, not remote execution.
+ * @returns Reply receipt; uncertain outcomes must use resume with input.operationId.
+ */
+reply(input: MediaReply, signal: AbortSignal): Promise<MediaReceipt>
+
+/** Start one explicitly requested follow-up in the same conversation after a terminal receipt.
+ * @param input Reserved operation and continuation instruction, persisted before dispatch.
+ * @param signal Cancellation of waiting, not remote work.
+ * @returns New turn receipt; recover an uncertain outcome with its reserved operation ID.
+ */
+continue(input: MediaContinuation, signal: AbortSignal): Promise<MediaReceipt>
+
+/** Recover the existing operation without creating another generation.
+ * @param operationId Persisted provider operation identifier.
+ * @param signal Cancellation of this bounded wait.
+ * @returns Latest provider receipt.
+ */
+resume(operationId: MediaOperationId, signal: AbortSignal): Promise<MediaReceipt>
+```
+
+Source: [`packages/workflow/media-pavo/src/media.ts`](../../packages/workflow/media-pavo/src/media.ts)
 
 <a id="ctxworkflowengine--workflowengine-abstract-seam"></a>
 
@@ -178,6 +365,25 @@ abstract start(request: WorkflowStartRequest): WorkflowRun
 ```
 
 Source: [`packages/workflow/workflow/src/index.ts`](../../packages/workflow/workflow/src/index.ts)
+
+<a id="news-events"></a>
+
+### `news/*` events
+
+<a id="newschanged--emit"></a>
+
+#### `news/changed` — emit
+
+News records or collection state changed.
+
+```ts cordis-catalog
+/** News records or collection state changed.
+ * @mode emit
+ */
+'news/changed'(): void
+```
+
+Source: [`packages/workflow/news-collector/src/index.ts`](../../packages/workflow/news-collector/src/index.ts)
 
 <a id="workflow-events"></a>
 

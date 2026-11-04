@@ -5,11 +5,23 @@ import { MarketingSettingsController, type MarketingSettings } from '../src/clie
 const quality = { videoModel: 'seedance-2-0', videoResolution: 'fhd', imageModel: 'nano2', imageResolution: 'hd', exportResolution: 'fhd' }
 function fixture() {
   const host = stubConfigForm<MarketingSettings>()
-  const value = { requireConfirmation: false, quality }
+  const value = { requireConfirmation: false, quality, defaultDurationSeconds: 30 }
   host.publish({ status: 'ready', writable: true, revision: 7, value, base: value, user: {} })
   const controller = new MarketingSettingsController(host.scope)
   return { host, controller, face: controller.inject() }
 }
+it('shows the effective planning duration without writing an override when quality is saved', async () => {
+  const { host, controller, face } = fixture()
+  expect(face.hooks.marketing.getSnapshot().defaultDurationSeconds).toBe(30)
+  host.publish({ revision: 8, value: { requireConfirmation: false, quality, defaultDurationSeconds: 24 } })
+  expect(face.hooks.marketing.getSnapshot().defaultDurationSeconds).toBe(24)
+  face.edit('quality', JSON.stringify({ ...quality, imageResolution: 'uhd' }))
+  face.save()
+  await vi.waitFor(() => { expect(host.mutate).toHaveBeenCalledWith([
+    { op: 'set', path: ['quality'], value: { ...quality, imageResolution: 'uhd' } },
+  ], 8) })
+  controller.dispose()
+})
 it('stages quality with confirmation and reloads accepted values', async () => {
   const { host, controller, face } = fixture()
   const changed = { ...quality, videoResolution: 'uhd', exportResolution: 'uhd' }
@@ -20,7 +32,7 @@ it('stages quality with confirmation and reloads accepted values', async () => {
   await vi.waitFor(() => { expect(host.mutate).toHaveBeenCalledWith([
     { op: 'set', path: ['quality'], value: changed }, { op: 'set', path: ['requireConfirmation'], value: true },
   ], 7) })
-  host.publish({ revision: 8, value: { quality: changed, requireConfirmation: true },
+  host.publish({ revision: 8, value: { quality: changed, requireConfirmation: true, defaultDurationSeconds: 30 },
     user: { quality: changed, requireConfirmation: true } })
   controller.dispose()
   const reopened = new MarketingSettingsController(host.scope)

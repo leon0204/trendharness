@@ -1,51 +1,23 @@
 /** Provider-neutral operation receipts; submission and recovery are separate operations. */
 import { z } from 'zod'
-import { brandString, type Branded } from '@deepseek-ai/dsh-brand'
+import { PavoMediaProvider } from '@deepseek-ai/dsh-media-pavo'
+import { brandString } from '@deepseek-ai/dsh-brand'
 import type { AttachmentId } from '@deepseek-ai/dsh-attachment'
 import type { ProductionQuality, ModelSelection } from './quality.ts'
 
 /** Provider operation identity persisted before dispatch. */
-export type MediaOperationId = Branded<'MarketingMediaOperationId'>
+export type MediaOperationId = import('@deepseek-ai/dsh-media-pavo').MediaOperationId
 /** Canvas identity supplied by the user or an existing provider receipt. */
-export type MediaCanvasId = Branded<'MarketingMediaCanvasId'>
+export type MediaCanvasId = import('@deepseek-ai/dsh-media-pavo').MediaCanvasId
 
 /** Persisted media receipt, retaining review payloads and successful partial outputs. */
-export const receiptSchema = z.object({
-  state: z.enum(['unknown', 'running', 'needs_input', 'generated', 'planned', 'failed', 'cancelled']),
-  generated: z.boolean(),
-  outputs: z.array(z.object({ url: z.url(), mimeType: z.string(), taskId: z.string().optional() }).strict()),
-  conversationId: z.string().optional(), requestId: z.string().optional(),
-  projectUrl: z.url().optional(), review: z.unknown().optional(), code: z.string().optional(), message: z.string().optional(),
-}).strict()
+export const receiptSchema = PavoMediaProvider.receiptSchema
 
-/** A generation receipt never implies that editing, subtitles, or quality review are complete. */
-export type MediaReceipt = z.infer<typeof receiptSchema>
+/** A provider receipt does not imply final assembly or quality review. */
+export type MediaReceipt = import('@deepseek-ai/dsh-media-pavo').MediaReceipt
 
-/** All deployment values needed to recover the same provider operation. */
-export interface PavoConfig {
-  /** Pavo executable name or absolute process-world path. */
-  executable: string
-  /** Absolute working directory in the subprocess execution world. */
-  cwd: string
-  /** Optional isolated CLI credential and operation store; omission uses the CLI default. */
-  home?: string
-  /** CLI credential environment, never switched automatically. */
-  environment: 'test' | 'testcn' | 'dev'
-  /** API base URL matching the CLI login. */
-  apiUrl: string
-  /** Web origin matching the CLI login. */
-  webUrl: string
-  /** Verified project-page origin; omitted preserves CLI links. Does not change authentication or recovery identity. */
-  projectWebUrl?: string
-  /** Maximum remote wait per submit or resume command. */
-  waitSeconds: number
-  /** Local process deadline, greater than the remote wait. */
-  timeoutMs: number
-  /** Grace period for local subprocess termination. */
-  graceMs: number
-  /** Maximum captured bytes for each CLI output stream. */
-  maxOutputBytes: number
-}
+/** Shared CLI settings retained in the marketing configuration. */
+export type PavoConfig = import('@deepseek-ai/dsh-media-pavo').PavoConfig
 
 /** Immutable provider input, recorded before any external submission. */
 export interface MediaSubmission {

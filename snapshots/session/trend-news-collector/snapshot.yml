@@ -1,0 +1,8 @@
+version: 1
+scenario: trend-news-collector
+profile: headless
+composition: trend-news-collector
+recording: authored
+header:
+  class: trend-news-collector
+  pin: true

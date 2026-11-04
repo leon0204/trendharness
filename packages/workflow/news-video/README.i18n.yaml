@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/workflow/news-video/README.md
+/:
+  en: d8f2b58f9573449c
+  zh: fd15e8b143bd38d4
+/deepseek-ai-dsh-news-video:
+  en: bfc107e790152bab
+  zh: e368afaa90681511
+/deepseek-ai-dsh-news-video/summary:
+  en: d6975d6d5d4be1f0
+  zh: 3d658f67398eb916
+/deepseek-ai-dsh-news-video/table-of-contents:
+  en: b563e4ec4727d0de
+  zh: 96743a2cfcba9955
+/deepseek-ai-dsh-news-video/use-this-package:
+  en: 4d7de28c5b8aa604
+  zh: 1b167a397e78e322
+/deepseek-ai-dsh-news-video/understand-the-implementation:
+  en: 61b2f50dcd99b43c
+  zh: b0400cfb301d4798
+/deepseek-ai-dsh-news-video/further-exploration:
+  en: df6dac934e9f4e6f
+  zh: 3a67c5adb8c12af9
+/deepseek-ai-dsh-news-video/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-news-video/model-experience/news-editing-workflow:
+  en: 625eeb3313fc0b39
+  zh: 07e54bf7ec6d86f6
+/deepseek-ai-dsh-news-video/model-experience/news-editing-workflow/what-the-model-sees:
+  en: f6c812d1434e60f4
+  zh: 39f98242f79f4e5c
+/deepseek-ai-dsh-news-video/model-experience/news-editing-workflow/what-the-model-sees/workflow-text:
+  en: 9204bae15c1605b9
+  zh: ad4011687c092439
+/deepseek-ai-dsh-news-video/model-experience/news-editing-workflow/token-effect:
+  en: 61e2d58e850f548a
+  zh: 2682fbef84c27ad7
+/deepseek-ai-dsh-news-video/model-experience/news-editing-workflow/kv-cache-effect:
+  en: 0d34d1684669cc62
+  zh: 380284baf39bc34d
+/deepseek-ai-dsh-news-video/known-limitations-and-deferred-work:
+  en: 690bf198944ca633
+  zh: 71ae7e5e07745bcf
+/deepseek-ai-dsh-news-video/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: ce96645b3e75874e
